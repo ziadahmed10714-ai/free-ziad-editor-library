@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<meta name="theme-color" content="#050b14">
+<meta name="description" content="Ziad Editor - Ultimate 3D Montage Hub for creators">
+<title>Ziad Editor - Ultimate 3D Montage Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:root {
+--primary: #3b82f6; --primary-dark: #1e40af; --primary-light: #60a5fa;
+--bg-dark: #050b14; --surface-dark: rgba(15, 23, 42, 0.6);
+--text-dark: #eef2ff; --text-muted: #94a3b8; --border-dark: rgba(59, 130, 246, 0.2);
+--bg-light: #f8fafc; --surface-light: rgba(255, 255, 255, 0.9);
+--text-light: #0f172a; --border-light: rgba(15, 23, 42, 0.1);
+--success: #10b981; --warning: #f59e0b;
+--highlight-bg: #3b82f6;
+--highlight-text: #ffffff;
+}
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+transition: background-color 0.4s ease, color 0.4s ease;
+overflow-x: hidden; background-color: var(--bg-dark); color: var(--text-dark);
+line-height: 1.5; min-height: 100vh; -webkit-font-smoothing: antialiased;
+}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary-dark); }
+#canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.85; }
+.loading-screen { position: fixed; inset: 0; background: var(--bg-dark); display: flex; justify-content: center; align-items: center; z-index: 1000; transition: opacity 0.6s ease; flex-direction: column; gap: 24px; }
+.loader { width: 50px; height: 50px; border: 3px solid rgba(59, 130, 246, 0.15); border-top: 3px solid var(--primary); border-radius: 50%; animation: spin 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+@keyframes spin { 100% { transform: rotate(360deg); } }
+.loading-screen p { font-size: 0.85rem; letter-spacing: 3px; color: var(--primary); font-weight: 600; text-transform: uppercase; }
+.main-content { position: relative; z-index: 10; opacity: 0; transition: opacity 0.8s ease; }
+.header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); background: rgba(5, 11, 20, 0.75); border-bottom: 1px solid var(--border-dark); position: sticky; top: 0; z-index: 100; transition: all 0.3s ease; }
+.logo h1 { font-size: 1.3rem; font-weight: 800; background: linear-gradient(135deg, #fff 0%, #60a5fa 100%); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -0.02em; }
+.logo p { font-size: 0.65rem; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+.theme-toggle { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); width: 40px; height: 40px; border-radius: 12px; cursor: pointer; font-size: 1rem; color: #fff; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: center; justify-content: center; }
+.theme-toggle:hover, .theme-toggle:active { background: var(--primary); transform: scale(1.05); border-color: transparent; }
+.hero { text-align: center; padding: 60px 24px 40px; position: relative; }
+.hero::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120%; height: 100%; background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.15), transparent 70%); pointer-events: none; z-index: -1; }
+.hero-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 100px; font-size: 0.72rem; color: var(--primary); font-weight: 600; margin-bottom: 20px; letter-spacing: 0.5px; text-transform: uppercase; }
+.hero h2 { font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 800; margin-bottom: 16px; letter-spacing: -0.03em; line-height: 1.1; }
+.hero h2 span { background: linear-gradient(135deg, #3b82f6, #60a5fa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero p { font-size: clamp(0.9rem, 2.5vw, 1.05rem); color: var(--text-muted); max-width: 600px; margin: 0 auto; line-height: 1.6; }
+.stats-bar { display: flex; justify-content: center; gap: 24px; margin-top: 32px; flex-wrap: wrap; padding: 0 24px; }
+.stat-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 20px; background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.15); border-radius: 14px; min-width: 100px; }
+.stat-number { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+.stat-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.global-search-wrap { max-width: 600px; margin: 24px auto 0; padding: 0 24px; position: relative; }
+.global-search-input { width: 100%; padding: 14px 48px 14px 48px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 16px; color: var(--text-dark); font-size: 0.95rem; font-family: inherit; outline: none; transition: all 0.25s ease; backdrop-filter: blur(10px); }
+.global-search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15); background: rgba(15, 23, 42, 0.8); }
+.global-search-input::placeholder { color: var(--text-muted); }
+.global-search-icon { position: absolute; left: 40px; top: 50%; transform: translateY(-50%); color: var(--primary); pointer-events: none; font-size: 0.95rem; }
+.global-search-clear { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px; border-radius: 50%; display: none; transition: all 0.2s; }
+.global-search-clear:hover { color: var(--primary); background: rgba(59, 130, 246, 0.1); }
+.global-search-clear.visible { display: block; }
+.categories-container { padding: 32px 16px 48px; max-width: 1400px; margin: 0 auto; }
+.category-card { background: var(--surface-dark); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border-radius: 20px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--border-dark); transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease; }
+.category-card:hover { transform: translateY(-2px); box-shadow: 0 20px 40px -15px rgba(59, 130, 246, 0.2); border-color: rgba(59, 130, 246, 0.4); }
+.category-card.hidden { display: none; }
+.category-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.category-title-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.category-icon-wrap { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.05)); border: 1px solid rgba(59, 130, 246, 0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.category-icon-wrap i { font-size: 1.2rem; color: var(--primary); }
+.category-title-wrap h3 { font-size: clamp(1rem, 3vw, 1.2rem); font-weight: 700; letter-spacing: -0.01em; }
+.badge-count { background: var(--primary); color: #fff; border-radius: 10px; padding: 4px 10px; font-size: 0.72rem; font-weight: 700; flex-shrink: 0; transition: background 0.2s; }
+.badge-count.filtered { background: var(--warning); }
+.badge-count.empty { background: #ef4444; }
+.category-search-wrap { position: relative; margin-bottom: 14px; }
+.category-search-input { width: 100%; padding: 10px 40px 10px 38px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; color: var(--text-dark); font-size: 0.85rem; font-family: inherit; outline: none; transition: all 0.2s ease; }
+.category-search-input:focus { border-color: var(--primary); background: rgba(0, 0, 0, 0.35); }
+.category-search-input::placeholder { color: var(--text-muted); font-size: 0.82rem; }
+.category-search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; font-size: 0.85rem; }
+.category-search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px; border-radius: 50%; display: none; font-size: 0.75rem; }
+.category-search-clear.visible { display: block; }
+.category-search-clear:hover { color: var(--primary); }
+.links-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; max-height: 480px; overflow-y: auto; padding: 2px; }
+.resource-link { background: rgba(0, 0, 0, 0.3); padding: 12px 14px; border-radius: 12px; display: flex; align-items: flex-start; gap: 10px; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); text-decoration: none; color: var(--text-dark); font-size: 0.82rem; border: 1px solid transparent; min-height: 44px; font-weight: 500; }
+.resource-link.hidden { display: none; }
+.resource-number { background: rgba(59, 130, 246, 0.2); color: var(--primary-light); font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; min-width: 28px; text-align: center; flex-shrink: 0; margin-top: 2px; }
+.resource-link i.fa-link, .resource-link i.fa-external-link-alt { font-size: 0.9rem; color: var(--primary); flex-shrink: 0; margin-top: 2px; }
+.resource-link .link-name { word-break: break-word !important; line-height: 1.4; flex: 1; min-width: 0; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+.resource-link:hover, .resource-link:active { background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.4); transform: translateX(3px); color: #fff; }
+mark.search-highlight { background: var(--highlight-bg); color: var(--highlight-text); padding: 1px 4px; border-radius: 4px; font-weight: 700; box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.3); animation: highlightPulse 0.3s ease; }
+@keyframes highlightPulse { 0% { background: #fbbf24; } 100% { background: var(--highlight-bg); } }
+.footer { text-align: center; padding: 32px 24px; border-top: 1px solid var(--border-dark); margin-top: 32px; color: var(--text-muted); font-size: 0.85rem; }
+body.light-mode { background-color: var(--bg-light); color: var(--text-light); }
+body.light-mode .header { background: rgba(255, 255, 255, 0.8); border-bottom-color: var(--border-light); }
+body.light-mode .logo h1 { background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+body.light-mode .logo p, body.light-mode .hero p, body.light-mode .stat-label { color: #64748b; }
+body.light-mode .stat-item { background: rgba(59, 130, 246, 0.06); border-color: rgba(59, 130, 246, 0.15); }
+body.light-mode .global-search-input { background: rgba(255, 255, 255, 0.9); border-color: rgba(59, 130, 246, 0.3); color: var(--text-light); }
+body.light-mode .global-search-input:focus { background: #fff; }
+body.light-mode .theme-toggle { background: rgba(0, 0, 0, 0.05); border-color: rgba(0, 0, 0, 0.1); color: #0f172a; }
+body.light-mode .category-card { background: var(--surface-light); border-color: var(--border-light); box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05); }
+body.light-mode .category-card:hover { box-shadow: 0 20px 40px -15px rgba(59, 130, 246, 0.15); }
+body.light-mode .category-icon-wrap { background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.05)); border-color: rgba(59, 130, 246, 0.2); }
+body.light-mode .category-header { border-bottom-color: rgba(15, 23, 42, 0.08); }
+body.light-mode .category-search-input { background: rgba(15, 23, 42, 0.04); border-color: rgba(15, 23, 42, 0.1); color: var(--text-light); }
+body.light-mode .category-search-input:focus { background: rgba(15, 23, 42, 0.08); }
+body.light-mode .category-search-icon { color: #64748b; }
+body.light-mode .resource-link { background: rgba(15, 23, 42, 0.04); color: var(--text-light); }
+body.light-mode .resource-number { background: rgba(59, 130, 246, 0.12); color: var(--primary-dark); }
+body.light-mode .resource-link:hover, body.light-mode .resource-link:active { background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.3); }
+body.light-mode .hero-badge { background: rgba(59, 130, 246, 0.08); border-color: rgba(59, 130, 246, 0.2); }
+body.light-mode .footer { border-top-color: var(--border-light); color: #64748b; }
+body.light-mode mark.search-highlight { background: #2563eb; color: #ffffff; }
+@media (min-width: 768px) {
+.header { padding: 18px 40px; }
+.logo h1 { font-size: 1.5rem; }
+.hero { padding: 80px 40px 60px; }
+.categories-container { padding: 40px 32px 60px; }
+.category-card { padding: 24px; }
+.links-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.global-search-wrap { padding: 0 40px; }
+}
+@media (min-width: 1024px) {
+.header { padding: 20px 60px; }
+.categories-container { padding: 50px 48px 80px; }
+.links-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); max-height: 520px; }
+.global-search-wrap { padding: 0 60px; }
+}
+@media (max-width: 480px) {
+.header { padding: 14px 16px; }
+.logo h1 { font-size: 1.1rem; }
+.logo p { font-size: 0.6rem; }
+.theme-toggle { width: 38px; height: 38px; }
+.hero { padding: 40px 20px 30px; }
+.stats-bar { gap: 10px; margin-top: 24px; }
+.stat-item { padding: 10px 14px; min-width: 85px; }
+.stat-number { font-size: 1.2rem; }
+.global-search-wrap { padding: 0 16px; margin-top: 20px; }
+.global-search-input { padding: 12px 40px 12px 40px; font-size: 0.9rem; }
+.global-search-icon { left: 30px; }
+.global-search-clear { right: 30px; }
+.categories-container { padding: 20px 12px 40px; }
+.category-card { padding: 16px; border-radius: 16px; }
+.category-icon-wrap { width: 40px; height: 40px; border-radius: 10px; }
+.category-icon-wrap i { font-size: 1.1rem; }
+.links-grid { grid-template-columns: 1fr; max-height: 400px; }
+.resource-link { font-size: 0.78rem; padding: 11px 12px; }
+.footer { padding: 24px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+@media (hover: none) { .resource-link:hover, .category-card:hover { transform: none; } .resource-link:active { background: rgba(59, 130, 246, 0.15); transform: scale(0.98); } }
+</style>
+</head>
+<body>
+<div id="canvas-container"></div>
+<div class="loading-screen" id="loadingScreen">
+<div class="loader"></div>
+<p>ZIAD EDITOR</p>
+</div>
+<div class="main-content" id="mainContent">
+<header class="header">
+<div class="logo">
+<h1>ZIAD EDITOR</h1>
+<p>3D • Montage Hub</p>
+</div>
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+<i class="fas fa-moon"></i>
+</button>
+</header>
+<section class="hero">
+<div class="hero-badge">
+<i class="fas fa-bolt"></i>
+<span>Ultimate Creator Workspace</span>
+</div>
+<h2>Your Complete <span>Montage</span> Toolkit</h2>
+<p>Backgrounds, sound effects, characters, PNGs, transitions & professional tools — all organized in an immersive 3D space with smart search and highlighting.</p>
+<div class="stats-bar">
+<div class="stat-item">
+<span class="stat-number" id="statTotal">0</span>
+<span class="stat-label">Resources</span>
+</div>
+<div class="stat-item">
+<span class="stat-number">6</span>
+<span class="stat-label">Categories</span>
+</div>
+<div class="stat-item">
+<span class="stat-number" id="statFiltered">0</span>
+<span class="stat-label">Showing</span>
+</div>
+</div>
+<div class="global-search-wrap">
+<i class="fas fa-search global-search-icon"></i>
+<input type="text" class="global-search-input" id="globalSearch" placeholder="Search across all resources... (e.g. topographic, grid, dots)" autocomplete="off">
+<button class="global-search-clear" id="globalClear" aria-label="Clear search">
+<i class="fas fa-times"></i>
+</button>
+</div>
+</section>
+<div class="categories-container" id="app"></div>
+<footer class="footer">
+<p>© 2025 Ziad Editor — All resources are property of their respective owners. Made for creators.</p>
+</footer>
+</div>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.128.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+const container = document.getElementById('canvas-container');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.set(0, 2, 8);
+const renderer = new THREE.WebGLRenderer({
+antialias: window.innerWidth > 768,
+alpha: true,
+powerPreference: 'high-performance'
+});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+container.appendChild(renderer.domElement);
+const ambientLight = new THREE.AmbientLight(0x404060, 0.8);
+scene.add(ambientLight);
+const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+dirLight.position.set(2, 5, 3);
+scene.add(dirLight);
+const ringGeo = new THREE.TorusGeometry(1.2, 0.05, 32, 100);
+const ringMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x1e40af, emissiveIntensity: 0.4 });
+const ring = new THREE.Mesh(ringGeo, ringMat);
+ring.rotation.x = Math.PI / 2;
+scene.add(ring);
+const sphereGeo = new THREE.IcosahedronGeometry(0.45, 0);
+const sphereMat = new THREE.MeshStandardMaterial({ color: 0x60a5fa, roughness: 0.3, metalness: 0.7 });
+const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+sphere.position.set(1.5, 0.8, -1);
+scene.add(sphere);
+const sphere2 = new THREE.Mesh(sphereGeo, sphereMat);
+sphere2.position.set(-1.6, -0.2, -1.2);
+sphere2.scale.set(0.7, 0.7, 0.7);
+scene.add(sphere2);
+const particleCount = window.innerWidth < 768 ? 300 : 800;
+const particlesGeo = new THREE.BufferGeometry();
+const posArray = new Float32Array(particleCount * 3);
+for (let i = 0; i < particleCount; i++) {
+posArray[i * 3] = (Math.random() - 0.5) * 30;
+posArray[i * 3 + 1] = (Math.random() - 0.5) * 15;
+posArray[i * 3 + 2] = (Math.random() - 0.5) * 20 - 10;
+}
+particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+const particlesMat = new THREE.PointsMaterial({
+color: 0x3b82f6,
+size: window.innerWidth < 768 ? 0.06 : 0.05,
+transparent: true, opacity: 0.6
+});
+const particles = new THREE.Points(particlesGeo, particlesMat);
+scene.add(particles);
+let lastTime = 0;
+const targetFPS = window.innerWidth < 768 ? 30 : 60;
+const frameInterval = 1000 / targetFPS;
+function animate3D(currentTime) {
+requestAnimationFrame(animate3D);
+const elapsed = currentTime - lastTime;
+if (elapsed < frameInterval) return;
+lastTime = currentTime - (elapsed % frameInterval);
+ring.rotation.z += 0.005;
+ring.rotation.x += 0.003;
+sphere.rotation.x += 0.01;
+sphere.rotation.y += 0.01;
+sphere2.rotation.x -= 0.008;
+particles.rotation.y += 0.0005;
+renderer.render(scene, camera);
+}
+animate3D(0);
+let resizeTimeout;
+window.addEventListener('resize', () => {
+clearTimeout(resizeTimeout);
+resizeTimeout = setTimeout(() => {
+camera.aspect = window.innerWidth / window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth, window.innerHeight);
+}, 100);
+});
+
+// ======================== DATA ARRAYS (Original Lists) ========================
+const backgroundNames = [
+"Grid Motion Background", "Paper Motion Background", "Topographic Motion Background", "Red Lines Motion Background",
+"Dots Motion Background", "Topographic Motion Background 2", "Black Topographic Motion Background", "Counter Lines Abstract Motion",
+"White Dot Motion", "Premium Blue Topographic Motion", "Grid Ground Background", "Gray Grid Background",
+"Premium Red Animation", "Bright Brown Topographic Motion", "White Grid", "White Motion",
+"Modern Topographic Textures", "Topographic Map Contour Lines", "Topographic Map Contour Lines Green", "Yellow Grid",
+"Yellow Grid Black", "Black and White Background", "Topography", "Tourqe",
+"Vibrant Video Overlays and Dynamic Sound Effects", "Violet Toned", "Violet Perpuil", "Violet All Perpuil",
+"Wave Lines", "Wavy Dots", "White Dots", "White Film Grain",
+"White Grid 2", "Rounded Neon Orange Lines Abstract Gradient Background Animation", "Safezone", "Shadow Elegance",
+"Shiny Grid", "Starfield Overlay", "Stop Motion Background", "Streak",
+"Stripes 4K", "Stripes 4K 2", "Stripes 4K 3", "Stripes 4K 4",
+"Stripes 4K 6", "Stripes 4K 16", "Stripes 4K 24", "Stripes 4K 27",
+"Texture1 Viral Background", "Topographic Textures", "pexels-philip", "pink grid",
+"pink", "plaingrid", "production", "Purple Background 4 Colour Gradient",
+"purple grid", "Purple Grid", "purple neon greed", "purple-grid",
+"Red Grid", "red grid", "Red Nebula", "red orange",
+"Red Toned", "red tw", "black and red-grid", "Retro Kodak Effects Overlay",
+"Map", "mixkit-conceptual-video-of-book-pages", "Motion Background #1", "Motion Background perpuil",
+"Motion Background", "Motion Background black", "motion background dots bright", "Sea Motion Background",
+"Bright Motion Background Dots", "Paper Motion Background 2", "Hacker Motion Background", "Motion Background 3 - Orange",
+"Motion Dots Background", "Motion Graphic 1 - Blue & Red", "Motion Graphic 2 - Red", "Neon Border - Motion Background",
+"Neon Light Motion Background", "Neon Lights", "Neon Purple Grid", "Noise Grid",
+"Noise Best 🚀", "Old Paper Video Background", "Orange Grid", "Orange",
+"Paper", "Paper Grunge", "Bright Brown Paper Noise", "Paper Pattern",
+"Paper For Viral Video", "Black Paper For Viral Video", "Particle Grid", "Particles Grid Background",
+"Colorful Ground Grid", "Purple Ground Grid", "Blue Ground Grid", "Black Ground Grid",
+"Colorful Ground Dots", "Black", "Brown Grid", "Black Dots On White Background",
+"Motion Purple Ground", "Dots Background", "Mix Red And Black", "Motion Gray Background",
+"Pink Animation Background", "Topographic Black And White", "Topographic Green And White", "White Dots On Red Background",
+"Kold Halftone Grunge", "Black Kold Topography", "Lavender Grid", "Light Blue Grid",
+"Light Green Grid", "Light Leaks", "Luminous", "Blue Light Leaks",
+"Map 2", "Fabric Patterned", "Felt Hairy", "Fiery Stardust",
+"Film Dust Roll", "Film Grain", "Fire Overlays", "Fog Mist",
+"Fractal", "Fractal (Duplicated)", "Fractured Shards", "Black Grid",
+"Glitch - Motion Graphic", "Glitch - Motion Graphic (Duplicated)", "Glitch Overlay", "Blue Gradient",
+"Gradient", "Grainy Gradient (Duplicated)", "Blue Grainy Gradient", "Green Grid",
+"Green Toned", "Green Toned 2", "Green Grid Motion", "Grey Grid",
+"Grey Topography Motion Background", "Grey", "Black Grid Motion Background", "Grid Motion Background 2",
+"Purple Grid Overlay", "Grid Pattern - Black & White Stripe", "Dark Gray Grid", "Navy Blue Grid",
+"Dark Gray Grid 2", "Dark Red Grid", "Yellow Grid 2", "Purple Grid 2",
+"Black Ground Grid", "Blue Grid", "Bonus Topography", "Bonus",
+"Borealis", "Blue Borealis", "Gray Box Grid", "Box Grid Gray",
+"Celestial Glow", "Chalk Board", "Continuous Grid", "Crimson Drift",
+"Crumpled Paper", "Mint Grid", "Dark Blue Grid", "Dark Blue Toned",
+"Dark Green Toned", "Dimensional Grid", "Dot Dynamic Background", "Dust Grunge",
+"Edge Flickers", "Elegant Smoke Effect Slow Motion Relax Background", "Fabric Dirty", "Purple Abstract",
+"Futuristic Data Digitally Generated", "Modern 3D Animation", "Black Abstract Background", "Abstract Backgrounds Pattern",
+"Backgrounds Abstract Backdrop Purple", "Shape Animated Abstract", "Animation Red Lines", "Aftermath",
+"Arcane Inferno", "Artboard", "Authentic 4K Super 8 Film Frame With Sprocket Hole For Retro Vintage Digital Video", "Baby Blue Grid",
+"Yellow Premium Background", "Black Grid Background", "Background Stop Motion - Black", "Background Stop Motion - Gray",
+"Black Dots", "Black Grid 2", "Motion Black Grid", "Black 2",
+"Blue Grid 2", "Motion Blue Grid", "Blue Toned", "Motion Blue Grid 2",
+"Premium Clock Animation Background", "Premium Spinning Or Something", "Square Blue Background Animation", "Abstract And Premium Orange And Blue",
+"Premium Abstract 4K Animation Circles Blue And Things", "Square And Rectangle Animation On Orange", "Purple Animation Background Abstract", "Abstract Baby Blue Animation Background",
+"Purple Background", "Abstract Orange And Red Background", "Matcha Grid Background", "Purple Grid Background",
+"Pink Grid 2", "Gray Grid Background 2", "Gray Premium Topographic", "Purple Premium Background",
+"Abstract Animations", "Blue 3D Abstract Animations", "Red Reflection Glitter Calculator", "Red Macro Lens Defocused",
+"Mystery Astronomy Stars", "4K Astronomy Stars", "Backgrounds Abstract Backdrop", "Stars Wormhole Illustration Spiral",
+"Galaxy Nebula Space", "Red Lava Rocks Background", "Smoke And Red On Black Background", "Blue Smoke On Black Background",
+"Topographic Background", "Red On Black Background", "Gray Topographic Background", "Mixing Colors Background",
+"Thunders Smoke Background", "Hacker Background", "Red Topographic Background", "Gray And Some White Background",
+"Black Motion Background", "Chess Background", "Blue And White Background", "Baby Blue And White Background",
+"White Grid 3", "White Background And Shadow Flowers", "Shadow Background", "Shadow Flowers",
+"Shadow Leaves Background", "Shadow Background Window", "Shadow Plant Background", "Shadow Background On White",
+"Mint Background", "Shadow Light On Gray Background", "Shadow Leaves Background 2", "White Background On Shadow",
+"Shadow Flowers On White Background", "Palm Leaves Shadow", "Window Shadow Background", "Spot Light",
+"Square Shadow Background", "Layout Crosswise Background", "Leaves Tree Shadow", "Plant Shadow Background",
+"Window And Flower Shadow", "Tree Leaves Shadow", "Shadow Many Things", "Gray Shadow Background",
+"Window Shadow Background 2", "Square Shadow From Other Corner", "Palm Tree Shadow", "Squares From Other Shot",
+"Abstract_Palm_Shadow", "Golden_Mesh_Gradient", "Self_Love_Illustration", "Diagonal_Blinds_Shadow",
+"Soft_Window_Silhouette", "Classic_Grid_Window", "Geometric_Light_Lines", "Warm_Boho_Palm",
+"Metallic_Silver_Wave", "Dual_Shadow_Aesthetic", "Minimal_Leaf_Blur", "Studio_Garden_Overlay",
+"Bright_Palm_Fronds", "Circle_Palm_Mockup", "Warm_Terracotta_Blinds", "Angled_Sunlight_Beam",
+"Abstract_Linear_Window", "Concrete_Wall_Texture", "Sage_Green_Gradient", "Warm_Beige_Texture",
+"Crisp_Palm_Overlay", "Studio_Window_Cast", "Overlapping_Fronds_Texture", "Minimal_Gray_Mist",
+"Warm_Amber_Gradient", "Retro Melt", "Deep_Teal_Gradient", "Electric_Blue_Texture animation",
+"Crimson_Red_Texture", "Vibrant_Purple_Texture", "Dark_Cyan_Texture", "Midnight_Blue_Window_Shadow",
+"Dark_Noir_Window_Shadow", "Cosmic_Purple_Dust", "Vintage Flicker", "Violet",
+"Reel Ignition", "Reel Ignition {duplicate}", "Reel Ignition {duplicate}", "mint and trees in background",
+"Light beam / Spotlight effect", "Soft pink gradient / Blurred background", "projector flare", "{duplicated}",
+"Projector Glow", "{duplicated by before}", "Deep red or burgundy gradient", "Minimalist light trails or connected nodes",
+"Purple liquid abstract / Fluid motion", "gray", "green", "Orange",
+"Feather or palm leaf shadow overlay", "Green aesthetic star or cross shapes", "Blue light leak / Soft blue gradient", "Soft grey-blue atmospheric gradient",
+"dark gray", "Abstract red concentric circles / Radial waves", "duplicated by before", "Film Noir Fade",
+"Stylized green star or leaf shapes on gradient", "growth orbit green", "Minimalist orbital or planetary motion graphic", "blue",
+"brown", "black circle animation on white background", "yellwoneon circle light", "baby blue background",
+"light motion blue background animation abstract"
+];
+
+const soundEffectsNames = [
+"Ticker", "Apple Hill Studios - Cartoon - Jump Effect Metallic", "Articulated Sounds - Blasting Flyby - Whoosh Airy Mechanical Fly By Whistling Tail Left to Right and Back to Left", "Articulated Sounds - Hocus Pocus - White Fairy Dust",
+"Artlist Original - Playful Kids Show - Big Band Horns Melodic Ending", "Artlist Original - Simple Transitions - Wobble Bass Transition", "Artlist Original - Sonic Shifts Vol 1 - Magical Whoosh", "Artlist Studios - Swipe Transition - Eerie Memory Sharp Reverse High Whoosh",
+"Boom Hit", "BOOM Library - Transitions - Impact Metallic Thundering Title", "Cam shutter 2", "Cam shutter 3",
+"Cam shutter 4.mp3", "Cam shutter 5.mp3", "Cam shutter 6.wav", "Cam shutter 7.wav",
+"Cam shutter 8.wav", "Cam Shutter.wav", "cash ring.wav", "Cristian Lucchetta - White Magic - Casting a Healing Spell",
+"Feu.mp3", "Film.mp3", "Impact Bam.wav", "Impact Bass Echo.wav",
+"Impact Cinematic.wav", "Impact Film.wav", "Impact Incoming.wav", "Impact Opening Long.wav",
+"Impact Opening.wav", "Impact Piano.wav", "Impact Turn Down.wav", "Impact Wobbly.wav",
+"Intricate Mechanisms Old Typewriter Typing - Vadi Sound.wav", "J.BoB - Cartoon UI - Bubbly Button.wav", "J.BoB - Cartoon UI - Magic Explosion.wav", "J.BoB - Cartoon UI - Magic Explosion.wav",
+"J.BoB - Cartoon UI - Ringing Jump.wav", "Keyboard Typing 1.wav", "Marker On Paper.wav", "Metal_Slice_01.wav",
+"Metal_Slice_02.wav", "Metal_Slice sword", "Metal_Slice_04.wav", "Metal_Slice_05.wav",
+"mixkit-magic-wand-sparkle-3062.wav", "Mouse Clicks 2.wav", "Mouse Clicks.wav", "NATURE",
+"Ni Sound - Classic Toons - Giggly Boing.wav", "Paper Movement", "Riser 1.mp3", "Riser 2",
+"Riser 3.mp3", "Riser 4.", "Riser 5", "Riser 6",
+"Riser 7.wav", "Riser 8.wav", "Riser 9.wav", "Riser 10.wav",
+"Riser 11.wav", "Riser 12.wav", "Riser 13.wav", "Sampletraxx - Bleed - Tonal Whoosh Big Screen Intro.wav",
+"Swoosh01.mp3", "Swoosh02.mp3", "Swoosh03", "Swoosh04",
+"Swoosh05.mp3", "Swoosh06.mp3", "woosh07.mp3", "Swoosh08.mp3",
+"Swoosh09.mp3", "Swoosh10.mp3", "Swoosh11.mp3", "Swoosh12.mp3",
+"Swoosh13.mp3", "Swoosh14.mp3", "Swoosh15", "Swoosh16.mp3",
+"Swoosh17", "Swoosh18.mp3", "Swoosh19", "Swoosh20",
+"Slava Pogorelsky - Cold Magic - Shimmering Metal Jingles Whoosh Reverb Magical.wav", "Slice Ring 2.wav", "Slice Ring", "Sound Spark - Magic - Time Spell Rewind Crystals .wav",
+"Swoosh.mp3", "swoosh.wav", "Tiny Transitions Vol 2 Sharp Digital Whoosh Tonal - Soundbits.wav", "Tomas Herudek - Cinematic Elements - Hollywood Flash Impact",
+"Typewriter", "VILLE", "Whoosh 1 .wav", "Whoosh 2 .wav",
+"Whoosh 3 .wav", "Whoosh 4", "Whoosh 5", "Whoosh 6.",
+"Whoosh 7", "Whoosh 8", "Whoosh 9", "Whoosh 10",
+"Yael Heim - Essential Logos - Cartoon Boings and Wobbles .wav", "Yael Heim - Essential Logos - Cartoon Melodic Sweetness .wav", "Zenit.mp3", "zoom 1.wav",
+"zoom 2.wav", "zoom 3.wav", "Glitch SFX 1", "Glitch SFX 2",
+"Glitch SFX 3", "Glitch SFX 4", "Glitch SFX 5", "Glitch SFX 1",
+"Glitch SFX 7", "Glitch SFX 8", "Cinematic Whoosh 5.", "Cinematic Whoosh 4.",
+"Cinematic Whoosh 3.wav", "Cinematic Whoosh 1", "Cinematic Whoosh 2.wav", "Meaningful Shine SFX.mp3",
+"Switch SFX.mp3", "Clock Ticking SFX", "Bouncing Ball SFX.mp3", "25 Whoosh SFX.mp3",
+"ES_Paper Cutter Bed 3 - SFX Producer.mp3", "ES_Paper Turn - SFX Producer 2.mp3", "ES_Paper Turn - SFX Producer.mp3", "ES_Riser Metallic - SFX Producer 2.mp3",
+"ES_Riser Metallic - SFX Producer.mp3", "ES_Riser Reverse - SFX Producer 2.mp3", "ES_Riser Reverse - SFX Producer.mp3", "ES_Riser Suction 2 - SFX Producer 2.mp3",
+"ES_Riser Suction 2 - SFX Producer.mp3", "click sound"
+];
+
+// ======================== LINKS ARRAYS (Original Lists) ========================
+const backgroundsList = [
+"https://drive.google.com/file/d/1-9zpLbIciSuae1QM0_DjksJiBV41hIjz/view?usp=drive_link", "https://drive.google.com/file/d/1VcY24N6-KEa9FJFtyI76_0rRx1j4rSPE/view?usp=drive_link", "https://drive.google.com/file/d/1L0PefUKo5SfwGP0LHqjRHj_y67okhl69/view?usp=drive_link", "https://drive.google.com/file/d/1c_PF98j_yKW7Az2U-wyZSs1JBmvLg7PK/view?usp=drive_link",
+"https://drive.google.com/file/d/1EJVU4oVw7A1Gw08seAuRb_yzJmgADY1j/view?usp=drive_link", "https://drive.google.com/file/d/1v-X5c0hg0cL2Ff8yx8nCOXJr4kAtgriM/view?usp=drive_link", "https://drive.google.com/file/d/1kK55iGzUVD9UrQr6daseuI-6eYcipx62/view?usp=drive_link", "https://drive.google.com/file/d/1GS0B86QAGOVHqKLHzcAVN7-B2GX97P9S/view?usp=drive_link",
+"https://drive.google.com/file/d/1GS8PT3w8Lq3i3bM_d50iXNOt_IvSTd_M/view?usp=drive_link", "https://drive.google.com/file/d/1TxbDIBrLcg6OqIQpWp4FTB06P2Hpxft1/view?usp=drive_link", "https://drive.google.com/file/d/1PXNC8N3fNufRXYEqWlJtViDLSPRAOeGN/view?usp=drive_link", "https://drive.google.com/file/d/191VJm4Gc9ecZqx7VTKEbMN3umDAlFiwc/view?usp=drive_link",
+"https://drive.google.com/file/d/1N_2xzF5SHNFAmg26FrvDnmtpB-Mv-UvF/view?usp=drive_link", "https://drive.google.com/file/d/1WoOnOhm_AwM2f4o_M0bKQEGoQBARFLcA/view?usp=drive_link", "https://drive.google.com/file/d/10ESC3Z_tb62PTGvN_tbEDf1hnXjxCyQJ/view?usp=drive_link", "https://drive.google.com/file/d/17gzZcbuSsvcD4tyWKil6wexnOUqmtV1W/view?usp=drive_link",
+"https://drive.google.com/file/d/1IpvkyXSsin1GM1-wX1B--CBwP_to4ftq/view?usp=drive_link", "https://drive.google.com/file/d/12mmmPejdcAMcp9X0nU9JSukqp17yZ2wc/view?usp=drive_link", "https://drive.google.com/file/d/1qTMRP2F12M1JK9UHPRp0Yun0LakiYkFh/view?usp=drive_link", "https://drive.google.com/file/d/1S6FFFrNpdPyZaduwaNxvfACwVLSVaBUJ/view?usp=drive_link",
+"https://drive.google.com/file/d/1ZdnA5ciJWV-wBhfwKU1-qjKr1990gzil/view?usp=drive_link", "https://drive.google.com/file/d/1IRMakeqb73MzIvRcPUSgPzPGzbLtxIf3/view?usp=drive_link", "https://drive.google.com/file/d/1w9wGkMiowy2FlR5XdefznVXOBRSPmfVs/view?usp=drive_link", "https://drive.google.com/file/d/1vj4yufH6vh6TDqg3K71FrimtODxVLw94/view?usp=drive_link",
+"https://drive.google.com/file/d/1lvVS9si2Zfpgi0QarQoED5FTYzq6kWTq/view?usp=drive_link", "https://drive.google.com/file/d/1G6eF41eORtiXa_e3Y6qyHXNHmUjfEW5n/view?usp=drive_link", "https://drive.google.com/file/d/1_iAMGs-hcL_mVdZML5fCxj7U9vcOrN1U/view?usp=drive_link", "https://drive.google.com/file/d/1LOJ_kYur6DHfxY1KSnDdFwttNQmGFzUn/view?usp=drive_link",
+"https://drive.google.com/file/d/1A8h6WUMWbqBvGrXa8TIs1_exbnVZI7xp/view?usp=drive_link", "https://drive.google.com/file/d/1f7yEGlq8bFDH1D2vbp2qCFwUYqLPKUfg/view?usp=drive_link", "https://drive.google.com/file/d/1JJBI2Ixsur1fvq0BT82DG1f3btyiq9w2/view?usp=drive_link", "https://drive.google.com/file/d/1okERXabyUUB_ptmIOPqxt4YULEyin_kM/view?usp=drive_link",
+"https://drive.google.com/file/d/1NrubWxwVPwzOF0Gk0fdNAq_WyW4nykPg/view?usp=drive_link", "https://drive.google.com/file/d/1rhj0lkU9A_qWQ49YoxHUR9atXCSZGRLO/view?usp=drive_link", "https://drive.google.com/file/d/16icZ6_ZykhpV3ZYBUUZIfNY3lTFUFDkY/view?usp=drive_link", "https://drive.google.com/file/d/1bW0kqzteEocQIQjG0osgqT4Qbh9Fcy4U/view?usp=drive_link",
+"https://drive.google.com/file/d/14GLweWhNob3DzuXvwJrrIZv6anTPY025/view?usp=drive_link", "https://drive.google.com/file/d/1ehl47oIcYyg2LUV-BMVA3CFEOWAcVoTo/view?usp=drive_link", "https://drive.google.com/file/d/1zQR9ZP_Iq-JLiJSDNpqQrd35n0gpZYE5/view?usp=drive_link", "https://drive.google.com/file/d/1eX0R1x7qZnTAQSICd7Tf-_dhcqamWSib/view?usp=drive_link",
+"https://drive.google.com/file/d/1IdGNGU8lgdhBk8TyBOnn-IwCbv3yQEKi/view?usp=drive_link", "https://drive.google.com/file/d/1n_6HYsmHF1IZqMCcKgPknTuaDE41aStz/view?usp=drive_link", "https://drive.google.com/file/d/1Pt-ja55OO3RM2L4ajXXtpkbdgbYrDx78/view?usp=drive_link", "https://drive.google.com/file/d/1aLX3oy3MgbOWw1sI5CB7fKVa_ful5l1b/view?usp=drive_link",
+"https://drive.google.com/file/d/12IhmrqvZDi2vBqhivNs88YJybquq7H5m/view?usp=drive_link", "https://drive.google.com/file/d/1Lm2JUG34aZndG_36SUk-i3FVREBKh9ps/view?usp=drive_link", "https://drive.google.com/file/d/1iMevs05ZWPIMiQ0iHHZwfYpgI9tO5_G6/view?usp=drive_link", "https://drive.google.com/file/d/10ETRDPlNuw85JoUxBbALRBsCTkNu8Irz/view?usp=drive_link",
+"https://drive.google.com/file/d/1XOu04a_Wn72aqwj6bKnoVNaN5CMovYcJ/view?usp=drive_link", "https://drive.google.com/file/d/19Lum2jbokvzcJnE-BKj5FZ20tAZ2IWcr/view?usp=drive_link", "https://drive.google.com/file/d/12XnhaT3BJdXDPhpbNlkjdUhMtfNQXF9k/view?usp=drive_link", "https://drive.google.com/file/d/1jlT8CjZtvZa23urdFH6EobereURvXPNA/view?usp=drive_link",
+"https://drive.google.com/file/d/1_8dzKpEOazbV9VsSKDhpZnNIZwbVP3NN/view?usp=drive_link", "https://drive.google.com/file/d/10Cf7r1DAnucaXnW6ROMHsdemokuiWodZ/view?usp=drive_link", "https://drive.google.com/file/d/1YFArr5lonoAZRofpX5fadn3o0ZtAqhCf/view?usp=drive_link", "https://drive.google.com/file/d/1B_EoFK_pHqGshUTjVEImuqmMPoR4foC2/view?usp=drive_link",
+"https://drive.google.com/file/d/10jitoSZf59qCkc0urm-Mv8z1O9NWhZG0/view?usp=drive_link", "https://drive.google.com/file/d/1-_mxTyWCN9ZP53HzHKieK8OSS96JKn9x/view?usp=drive_link", "https://drive.google.com/file/d/1QkKF9Ln3kaRI5JnyRFbEwIUYmcpnUaK7/view?usp=drive_link", "https://drive.google.com/file/d/12Zv_xotK9w80efUcBjBpOEB9H34wbqTp/view?usp=drive_link",
+"https://drive.google.com/file/d/1kFt49OKQ3NymQO2VeP0ikxBoJYF4Qu8Y/view?usp=drive_link", "https://drive.google.com/file/d/1f6L5d1l1J8Un97tFvhBSjA0sp4Mfe4Iz/view?usp=drive_link"
+];
+
+const soundEffectsList = [
+"https://drive.google.com/file/d/1JEdxDNf1S0nGFQ0S1MbFMQX-3VYYl_SU/view?usp=drive_link", "https://drive.google.com/file/d/1dCqyliYR3-0N15JT-_0BJmDhaVUutwTy/view?usp=drive_link", "https://drive.google.com/file/d/1gyDCHu2UUHoHck-boz2k0BvfWlJkMFza/view?usp=drive_link", "https://drive.google.com/file/d/1lJ4z6trKKKCd-zXj1WfUo4LcH0604W4T/view?usp=drive_link",
+"https://drive.google.com/file/d/1xQSRnZfGQalc0aZeYgsAzCWxV-A3vVN0/view?usp=drive_link", "https://drive.google.com/file/d/16_5XCr1Wx8C16_8K3yHZe4XUjJBebCMC/view?usp=drive_link", "https://drive.google.com/file/d/1AuYkb4qEP96MckC5St1HD8mII2HuZrC4/view?usp=drive_link", "https://drive.google.com/file/d/1HmoJdN-WhERjhTC0QZVxv7phb4kgMrGZ/view?usp=drive_link",
+"https://drive.google.com/file/d/1pol_Mj-YDQ9Zzx5WyoHuyEuU5nZD2GPB/view?usp=drive_link", "https://drive.google.com/file/d/1z3JCTHhYkK-vyS-naw9UNEpaK_sLbEvd/view?usp=drive_link", "https://drive.google.com/file/d/1eAvjGHGn3_RYn12WUDMSRkgrtfoTH5dp/view?usp=drive_link", "https://drive.google.com/file/d/1v4GbVB0iBl-5PGMXZAuz8Y8CC0eeSHbx/view?usp=drive_link",
+"https://drive.google.com/file/d/1aVYH4jUkGs34OUrsf3Txi2Xy0x-4NL1F/view?usp=drive_link", "https://drive.google.com/file/d/19UKOD_9zNHfNR60ba-8zacgBmEQmwmAr/view?usp=drive_link", "https://drive.google.com/file/d/1j85m8GjilG9PILVr_1hChjT3jjV-HjvE/view?usp=drive_link", "https://drive.google.com/file/d/1ueKXyCFGYhHcqq5p-7SjXcuE8A_rPP3f/view?usp=drive_link",
+"https://drive.google.com/file/d/1Kz47onBdTgiGYZfbVpHkCzjLf7g2sI92/view?usp=drive_link", "https://drive.google.com/file/d/140q1kdBczHVO27wsORMHn3OBdOlhIT8z/view?usp=drive_link", "https://drive.google.com/file/d/1iqkXcSCn1BR2WbNo2rGrjwdpN4cVy38J/view?usp=drive_link", "https://drive.google.com/file/d/1-ElFlPM_YWVH1cYSxJIVLreu8tTJH9kV/view?usp=drive_link",
+"https://drive.google.com/file/d/1soNL327SgFKPjcJTDsuY3_Yml0BHqx4W/view?usp=drive_link", "https://drive.google.com/file/d/1-UuWSgmq8s36xSDsAUWVr15h1Eo6EBpH/view?usp=drive_link", "https://drive.google.com/file/d/1Zj90OFoe1WiyQjNyqCF4FLfmWH85Xee1/view?usp=drive_link", "https://drive.google.com/file/d/10LdvxRdn282s-GdtEyatvHiH_Ie0EBbw/view?usp=drive_link",
+"https://drive.google.com/file/d/1TBz_-9BP62RXNQvSbeQcb1e4YxVD6d8C/view?usp=drive_link", "https://drive.google.com/file/d/1Rw2gskPHQIQrtPCl9ztKEE7vMCUAjIII/view?usp=drive_link", "https://drive.google.com/file/d/1ZHe0o83kPVswOWLFkAD7e2DSoNU3OoWO/view?usp=drive_link", "https://drive.google.com/file/d/1tr9kpUq2HQHHkYcFx9OdpJlQhZy6JT-3/view?usp=drive_link",
+"https://drive.google.com/file/d/1GB0aJBNDyK1KMkC4RlgZRIvyZWzcNNDK/view?usp=drive_link", "https://drive.google.com/file/d/1Bkmh_bR3mIeyX7L61UpDFYC6X2UHHiVb/view?usp=drive_link", "https://drive.google.com/file/d/1438t_z_5rv7VrvzPOpmoKa_Ifor6VYMz/view?usp=drive_link", "https://drive.google.com/file/d/10p4lsD5Gc1JnnHOb4Pgsck4BbRHP_PSl/view?usp=drive_link",
+"https://drive.google.com/file/d/1EDRlRVl9hrzn18TFcMbbkZnwSnMFI9gg/view?usp=drive_link", "https://drive.google.com/file/d/1Th367-GDWUnwY3M0g2-LwKDHSSaOo6En/view?usp=drive_link", "https://drive.google.com/file/d/148ABqFXh3PkLff1wxx7QYiH-VKsVBNuH/view?usp=drive_link", "https://drive.google.com/file/d/1iHV2Hex3vwehWY5BLNJA0IOicLCilpUK/view?usp=drive_link",
+"https://drive.google.com/file/d/1PiRRXMT2I3DCpc0kK0FkXWTUUju7COJJ/view?usp=drive_link", "https://drive.google.com/file/d/1m3rORzveajTblyjtu4yIHTmUyLH5BVfV/view?usp=drive_link", "https://drive.google.com/file/d/16ZcdUgkhB3hXRChtE4kT0lUWlBBSCPgT/view?usp=drive_link", "https://drive.google.com/file/d/1k8MB0nJYhNgFlSixZsEL1qYIJt2LXJUS/view?usp=drive_link",
+"https://drive.google.com/file/d/1XHmIsJNINPX-JjJPkJCVTMg7pnRjPC9a/view?usp=drive_link", "https://drive.google.com/file/d/19vtAc7HN246f5FTmZhXT9Z62oJCXIHRc/view?usp=drive_link", "https://drive.google.com/file/d/1Qk741pA7r8_iSzFMKHxfLd1ncMUKM1U9/view?usp=drive_link", "https://drive.google.com/file/d/1DZUDkUrQAUbGJWaOLckslNper7u8lGUC/view?usp=drive_link",
+"https://drive.google.com/file/d/1_gY3invpXkq4JS3f6wKsASjDO4ERMbzG/view?usp=drive_link", "https://drive.google.com/file/d/1rh1ZvzKBOSMiplueAjbhpnML2J1y7k5H/view?usp=drive_link", "https://drive.google.com/file/d/1g_jDgNlnFPsYH9ph13u-O_tB1WjbE8El/view?usp=drive_link", "https://drive.google.com/file/d/1nkRXYI0p11WnC39XLeN5Dkuoj_IFlLMh/view?usp=drive_link",
+"https://drive.google.com/file/d/17AVuCoAX0V3n2_me7jK60P_HE8lAdJbY/view?usp=drive_link", "https://drive.google.com/file/d/19QwxDguV-PFesnlFWnAAA6rlbiE_2l7d/view?usp=drive_link", "https://drive.google.com/file/d/15L6wiqVz4MU_rOVvQAQiQ9alUu5ff1oS/view?usp=drive_link", "https://drive.google.com/file/d/1KS2w8E6kl5ib4U9HcOLw3XLLuQbrLAM5/view?usp=drive_link",
+"https://drive.google.com/file/d/1-6vfFYycJphT01klNQMjQ3yAq7Haqr3C/view?usp=drive_link", "https://drive.google.com/file/d/1w97N2cAP8hFfaZSAzCIXI1PzqUF0laja/view?usp=drive_link", "https://drive.google.com/file/d/1RuT7lAaIvfRPrWjORASW9oMoyiuF__EP/view?usp=drive_link", "https://drive.google.com/file/d/1zKrpNxcHjFmcvYs0g6gFNq1fzk7Qopy8/view?usp=drive_link",
+"https://drive.google.com/file/d/1NIREnCvVF0I6RoVWhL2MgeMtSZkc_O1i/view?usp=drive_link", "https://drive.google.com/file/d/1enhDPFwKooVVm5irKN1C21aT_p8AL5zc/view?usp=drive_link"
+];
+
+const designsList = [
+"https://drive.google.com/file/d/16ylsmyGQPvLG1OFPf-aGVhOK5ysUHc8x/view?usp=drive_link",
+"https://drive.google.com/file/d/1m7L9GK0LLYh-j_lEKLYZm2-2J6Gxjsg2/view?usp=drive_link",
+"https://drive.google.com/file/d/1hBoV4UTiJj9x13HJMt5Sht6jo-pswS_K/view?usp=drive_link",
+"https://drive.google.com/file/d/1KYWSpEMQmsCEKn_Ca2VmOvpSirJMBThj/view?usp=drive_link",
+"https://drive.google.com/file/d/1GtmP0_5r07BV29BNiHRpWRVd5hoaE_iU/view?usp=drive_link",
+"https://drive.google.com/file/d/1RV446De7h5JUKMVYqMK0Re9ma4F2Z2iv/view?usp=drive_link",
+"https://drive.google.com/file/d/1SqNW6uFLaQyd-fWAC0h7nWH_CMKlOJUM/view?usp=drive_link",
+"https://drive.google.com/file/d/1TNSXFV8Qk5Bu72bgw3sEgqGoH6rC8J6_/view?usp=drive_link",
+"https://drive.google.com/file/d/1IEeDgwQ8f2P6l4EoEGXqEmCEkuoYa2kW/view?usp=drive_link",
+"https://drive.google.com/file/d/1EuXoQTnBhDLFtKVFYy0F6kRSoF-MdWAk/view?usp=drive_link",
+"https://drive.google.com/file/d/1JwVdmQOyV2EOWM-tupAfuq10EaHkSbmi/view?usp=drive_link",
+"https://drive.google.com/file/d/1NvZ6qw4fou0rdNsFRo7wK5fwTMmt7SJK/view?usp=drive_link",
+"https://drive.google.com/file/d/1RSHWi8ZYgU7_ElYMtNbbCGr8ZPMsCcTl/view?usp=drive_link",
+"https://drive.google.com/file/d/1XXdcRTmaRsRnBbuD-bjCd9-a0vJmzzcz/view?usp=drive_link",
+"https://drive.google.com/file/d/1YJinzSSlxJBRx36gQSY13IEyfq53vMvy/view?usp=drive_link",
+"https://drive.google.com/file/d/1ILd_x4AGaxFeaFp0kpMaqo7YzyApdxad/view?usp=drive_link",
+"https://drive.google.com/file/d/13y9yxpQsJYRU1eCSHNmKAU-xBuEpysaZ/view?usp=drive_link",
+"https://drive.google.com/file/d/1uCX2aa4ZaFlAeaffIZoUBHStW7ffAZ2J/view?usp=drive_link",
+"https://drive.google.com/file/d/1Vx-fZUVCmQ-Qo_fFKhSihMmaBfV5E8fM/view?usp=drive_link",
+"https://drive.google.com/file/d/1AzbBLS1eS2hi-0PQ8yRquwVKCtdHejvt/view?usp=drive_link",
+"https://drive.google.com/file/d/1WygbE1khI7v0i8n0UFvMweZ98p2HNWna/view?usp=drive_link",
+"https://drive.google.com/file/d/12RGL1R75UbieHx0xkV3xUjMMoCXKVwya/view?usp=drive_link",
+"https://drive.google.com/file/d/1DwEBr4zKZS2nALi7KXxh6H17pqILPw0D/view?usp=drive_link",
+"https://drive.google.com/file/d/15vV3mZBXnYaYU8htQDG0cJQbucddW4q5/view?usp=drive_link",
+"https://drive.google.com/file/d/1JrxTJAnH-_9fubJpdpkaY4EGYd4cA5X_/view?usp=drive_link",
+"https://drive.google.com/file/d/15gL7KuZRJ-SIxgVpO2yJIWKT0G0JOkgS/view?usp=drive_link",
+"https://drive.google.com/file/d/1fFmOEiOnfi54aXVV7wB73NYcRXfLzlf6/view?usp=drive_link",
+"https://drive.google.com/file/d/10cZA4LFz8w_y6J1_AgjgFV4TjTr6XhBU/view?usp=drive_link",
+"https://drive.google.com/file/d/1hKgJDQ9rvWgIPU-GkNrlT6X6T_GsHllg/view?usp=drive_link",
+"https://drive.google.com/file/d/1nn6sCXbZ85b9VvLchTJ92k5cIJPVPTPB/view?usp=drive_link",
+"https://drive.google.com/file/d/1JZmZtl8W69pOhy851qH2UE_gYVQwEpYb/view?usp=drive_link",
+"https://drive.google.com/file/d/183CwLIowcql9K8G1yH1JKJGXE4w11Brh/view?usp=drive_link",
+"https://drive.google.com/file/d/1uKYbV3TF28p0CtBuLaqHDDNSPPuA6XgH/view?usp=drive_link",
+"https://drive.google.com/file/d/1rlANyjVZLsaoF0vURPYbvHhBS9QbIKUe/view?usp=drive_link",
+"https://drive.google.com/file/d/1znWcl7aalDDHzRAk0qCxp0hqchDb75j1/view?usp=drive_link",
+"https://drive.google.com/file/d/14f-klNP40OAxX4stuRMyG4x-wdSbvElR/view?usp=drive_link",
+"https://drive.google.com/file/d/1Tnm3iu6QnDIqJDtf4Dz65yFOxM3BdWtG/view?usp=drive_link",
+"https://drive.google.com/file/d/1-XCtibm0AErL68b3DQyHVwUInL7JWdxi/view?usp=drive_link",
+"https://drive.google.com/file/d/1QIJ65ui5w06z4Gr4QXtenHshumA-cZY_/view?usp=drive_link",
+"https://drive.google.com/file/d/1nDyrSJU0ZkE9peAbimvKgyPGXh5QHEo_/view?usp=drive_link",
+"https://drive.google.com/file/d/18if_KQK5W-DD38bStX6srczegRo5FoPE/view?usp=drive_link",
+"https://drive.google.com/file/d/1yDsDcJn_MHic5UjabhUy833_D-BcJ8es/view?usp=drive_link",
+"https://drive.google.com/file/d/18n3pBmPg87Ba5lHRT36ZIhFS-jX4iEtw/view?usp=drive_link",
+"https://drive.google.com/file/d/1j23loSLyZ7RPlik1eSdDPUowsUNaMbfK/view?usp=drive_link",
+"https://drive.google.com/file/d/1lvgV_NE4ZmL09sh8IHo13wf-2mUumBN4/view?usp=drive_link",
+"https://drive.google.com/file/d/1nI5d2wDynnbNq6TtdYCj7axj27LIepRX/view?usp=drive_link",
+"https://drive.google.com/file/d/1ZYiHueXElj8U8J73nK7xccrsi6lbg9xG/view?usp=drive_link",
+"https://drive.google.com/file/d/1pQlPe4C3oa8rSn9q7o8OPBegUEagZha0/view?usp=drive_link",
+"https://drive.google.com/file/d/1pKGtEWftuldOBQncp763aWTCKgyp18Ww/view?usp=drive_link",
+"https://drive.google.com/file/d/1_o3DJE2tB9bUnSGnDHS8aS3wTM0UDOQ7/view?usp=drive_link"
+];
+
+const pngsList = [
+"https://drive.google.com/file/d/168WII9sCp6jF6Pjmv7Rn-uSeWe9jifW8/view?usp=drive_link", "https://drive.google.com/file/d/10s2K96YtxFULTXky9Q6PCoMLt6JIdQ8d/view?usp=drive_link", "https://drive.google.com/file/d/1r1cY_t34w7_rj9wiqShpUT2SpZkU4RSz/view?usp=drive_link", "https://drive.google.com/file/d/1hKPl8n7PpC-PQF3jBottA4iS9Rg1k4QJ/view?usp=drive_link",
+"https://drive.google.com/file/d/1EojQnwBjjRMMS40sn4_UrtXJS-qgly-Z/view?usp=drive_link", "https://drive.google.com/file/d/1h9W7Ip19pLnPCabuI24f3YjAeZHjlgJ5/view?usp=drive_link", "https://drive.google.com/file/d/1VRUotFHftWlG4z517JIblBD9mUlrqI8L/view?usp=drive_link", "https://drive.google.com/file/d/1iYEpgSOX_6oQp3EUk2LtH-NGF_Vj9p1f/view?usp=drive_link",
+"https://drive.google.com/file/d/1Vi9SElR1pNgXUUzf6lkKFwCjvIL6WY0I/view?usp=drive_link", "https://drive.google.com/file/d/1tUECOWE1DStujDWklsf64FsrUYJz9JG1/view?usp=drive_link", "https://drive.google.com/file/d/14YytRTMtJQ5VLS65qlkLPXEzgSiJmcWf/view?usp=drive_link", "https://drive.google.com/file/d/16Uxyj_a2df6uz1YbOMn3bz1Sr1KD9KNK/view?usp=drive_link",
+"https://drive.google.com/file/d/1uW83yD8jbE_ip_ZTAVT7-fgH2Oioa0bR/view?usp=drive_link", "https://drive.google.com/file/d/1Oj0u-A-kmfgseUT1zP_GriiQ041T4Z7S/view?usp=drive_link", "https://drive.google.com/file/d/12_h7kfj8nscvUAxTJI5ctMUexpqXPD-2/view?usp=drive_link", "https://drive.google.com/file/d/1JknI2HGpGztInSn2qD1fJAjbc6UlLr6m/view?usp=drive_link",
+"https://drive.google.com/file/d/1trPTNanxRvTN4-R8rEfKIz7HFqEI31qp/view?usp=drive_link", "https://drive.google.com/file/d/1EESNpUxGZBDu6ytuF-HD547WEMAPs9rc/view?usp=drive_link", "https://drive.google.com/file/d/1FFDlMaFu5i8-GbgnTFnUUmRtoabVTI9D/view?usp=drive_link", "https://drive.google.com/file/d/14Bb7knq_-k7D694pJWLR6NooXveQ3lqE/view?usp=drive_link",
+"https://drive.google.com/file/d/1XpuXML3_eHo4Atl906AjMuhBV8yCf1Yy/view?usp=drive_link", "https://drive.google.com/file/d/1RYByTvMS_jLBsN65ke8gUBMuZHBFLvPN/view?usp=drive_link", "https://drive.google.com/file/d/1uFDKFnZnWXhx2WLDh7w81ayahaI2OvPC/view?usp=drive_link", "https://drive.google.com/file/d/15Ry5AMyIqbNKoXu4GtKA4U5gqGQMI55Q/view?usp=drive_link",
+"https://drive.google.com/file/d/1WdfkMBfelDLKBoG8PeDdi5VMKcD1xISb/view?usp=drive_link", "https://drive.google.com/file/d/1hu5OwBR0syyRnhhStfS1Sr1btPOBGoq8/view?usp=drive_link", "https://drive.google.com/file/d/1QSlWhxD_vFe31xEqyJvEIWWL_7tK3lzJ/view?usp=drive_link", "https://drive.google.com/file/d/1Wir7rGdC5WPaDcuRyl_nwFoxEJLTwy0p/view?usp=drive_link",
+"https://drive.google.com/file/d/1x5N9UTLSIOMiQwad-mHZY7luP3fr1Af7/view?usp=drive_link", "https://drive.google.com/file/d/1l_dTUFUUqdcxVuwEdhw3RhMGYyNa6QAy/view?usp=drive_link", "https://drive.google.com/file/d/1Ags26mUITBriamIWV6Cte7BWlL34tu0d/view?usp=drive_link", "https://drive.google.com/file/d/1sMERclghN9Ztae6P1LYOpB5VuCfTttK7/view?usp=drive_link",
+"https://drive.google.com/file/d/1mcoGmc2jbxXyPgAlKgOkZiUNX5p_FYjm/view?usp=drive_link", "https://drive.google.com/file/d/1xiJ0PK99bYl2sVMFk-WOdlWCWG-oJIN-/view?usp=drive_link", "https://drive.google.com/file/d/1arc6TrYVM9sT2aC9PN-TWUVJho4KezCK/view?usp=drive_link", "https://drive.google.com/file/d/1yD1Vs1xLnrNm8OM923z4CMNdVfIWvLyT/view?usp=drive_link",
+"https://drive.google.com/file/d/1eUP17XMUWlPe05o0zJFfNOCu93-z5gng/view?usp=drive_link", "https://drive.google.com/file/d/1BI7Ig97HJo_PfuO_iHO8na3UNWuj2Ran/view?usp=drive_link", "https://drive.google.com/file/d/1ldxO5n6Ej3yqsT_J7tSN4fYGz7vODiK2/view?usp=drive_link", "https://drive.google.com/file/d/1fW7b1zz1W5IyDwOKvaGfiK7hjN6pq3bG/view?usp=drive_link",
+"https://drive.google.com/file/d/14S7jt4PNwuihcUToARZysgidOCCeQoF-/view?usp=drive_link", "https://drive.google.com/file/d/1IrnFC5uzC6Cp6AY4QyKrSJCOUK_gqmnr/view?usp=drive_link", "https://drive.google.com/file/d/1mHmubtmc_ZA2yXsdu1Bn4SqTaSa6sP1U/view?usp=drive_link", "https://drive.google.com/file/d/1LRX8RUSrz7WvGDVGq9gInnr7I2-KXs6l/view?usp=drive_link",
+"https://drive.google.com/file/d/1g9o_uvfmCD2XuGnZEXWLfJegiKH1rt-k/view?usp=drive_link", "https://drive.google.com/file/d/18P0BX25jOG-pEqWTI2qv3jWej5lE742U/view?usp=drive_link", "https://drive.google.com/file/d/1nzt5AkR4bPpbss6vXY-1jhHFilKler__/view?usp=drive_link", "https://drive.google.com/file/d/1ip_Deyk8oi0KeImOlhiunak0jghhKFrZ/view?usp=drive_link",
+"https://drive.google.com/file/d/1tkV-r5h73S64y1IzFxipK-rEtunQmT47/view?usp=drive_link", "https://drive.google.com/file/d/1Dt9-odF9K2kbz7Z0vpuWgXzH2rVlC1sj/view?usp=drive_link", "https://drive.google.com/file/d/1Cvo1giFjaWfmmErs7Rh8ZaB9yOhZO1Up/view?usp=drive_link", "https://drive.google.com/file/d/1anMrLMZrDbKOuqAb8HwkrdqnMn2t5lA-/view?usp=drive_link",
+"https://drive.google.com/file/d/1t6s9yjr0XrsGUVWUyxQedvnFNFQMLpZi/view?usp=drive_link", "https://drive.google.com/file/d/1hksF6a3RAq5f5QQXYh99_tP5LAcDF55s/view?usp=drive_link", "https://drive.google.com/file/d/1p9MYAFFsWW8bKDkRbjWbxcvZIJCqnnA3/view?usp=drive_link", "https://drive.google.com/file/d/1EqNup5Tsx1lhdHypRiIrr31COsPljcz-/view?usp=drive_link",
+"https://drive.google.com/file/d/19bMlZEQHdyGRBBbYSarnbuLQYXC432zY/view?usp=drive_link", "https://drive.google.com/file/d/1__w1tr4-1Bh9jGpRpSx5fEvVBcmm2Vdl/view?usp=drive_link"
+];
+
+const transitionsList = [
+"https://drive.google.com/open?id=1JuSxNp3njJzGzZsQasrgeRUHcrWybGtX&usp=drive_copy", "https://drive.google.com/open?id=1OWTFnxyi96RGwiYC2gw9Z0EEkGq1JqXp&usp=drive_copy", "https://drive.google.com/open?id=1tDr--ZfC9SX0eb-nzFGt4l1tFi-8OZR8&usp=drive_copy", "https://drive.google.com/file/d/1oDYLloA8-CqwHmUiKJPPWjnL8hgMX9jo/view?usp=drive_link",
+"https://drive.google.com/file/d/1XS1BBrrRpjDWMyQzbmVVBh8OVCxdRQ2-/view?usp=drive_link", "https://drive.google.com/file/d/17UA21hdfV882CNSj20XPC090hsxZc3iL/view?usp=drive_link", "https://drive.google.com/file/d/1Zh-D9jqw538mt0V_5Bp8o673cbRQOPTZ/view?usp=drive_link", "https://drive.google.com/file/d/1khTweFpYpUqMO6h7aUCAhRzpk51K9kja/view?usp=drive_link",
+"https://drive.google.com/file/d/1HHAtfm8e7ymQnEoqtjD9ifIN5RTuB76Q/view?usp=drive_link", "https://drive.google.com/file/d/1A8dTGAjurU3fTksuN62KWMNCapN-ISrE/view?usp=drive_link", "https://drive.google.com/file/d/12usYv7Uxl9AIJHaNkA6wa1T6n5qS-ho0/view?usp=drive_link", "https://drive.google.com/file/d/1vjVp2CDqqG5ALCabSh6OC4dOj7a4M_Pm/view?usp=drive_link",
+"https://drive.google.com/file/d/1Bms--f0t1Oc7AA0P3SBEw_MgdamRn0pw/view?usp=drive_link", "https://drive.google.com/open?id=14Kimc64m1Gl8-PGhWomH1CLSVGpkpUKV&usp=drive_copy", "https://drive.google.com/open?id=1w3wiEarDk3nzYK4WoPT9445Edt47Hj6E&usp=drive_copy", "https://drive.google.com/file/d/1F4o37IQLbmD2BZbcQTTQKrLagv07LMrK/view?usp=drive_link",
+"https://drive.google.com/file/d/12msPeiW6sA_HMGfoU82Cy6HxFmaO71ft/view?usp=drive_link", "https://drive.google.com/file/d/1Kw8gpEqbtUhFHSGgJf3w2KEDUU-1dqhT/view?usp=drive_link", "https://drive.google.com/file/d/161UeiL6dvt8ks00jDiqrSfHbDxWydOcq/view?usp=drive_link", "https://drive.google.com/file/d/1NUPimI_W3WbDfaYXsMexcIsJwZtRIPm0/view?usp=drive_link",
+"https://drive.google.com/file/d/1Bl64BEtJR17T2ipwuuxsiK0f-qu9Fpv3/view?usp=drive_link", "https://drive.google.com/file/d/1IFF9kRpFbcY_oP59cXVUJQqt1-rOkSN3/view?usp=drive_link", "https://drive.google.com/file/d/16UHfrQUNs5i2RQqzRRxhWsJ5vuPUGGVH/view?usp=drive_link", "https://drive.google.com/file/d/1UeYyZKOR5hllUJiK3KImczKtAdsC-Qah/view?usp=drive_link",
+"https://drive.google.com/file/d/14odEnr0R8P4ptC9bANDYRqzuOToOmdlB/view?usp=drive_link", "https://drive.google.com/file/d/1YkOpkta2Nlro_qGg6dhqNVo9HmbiVqFZ/view?usp=drive_link", "https://drive.google.com/file/d/1KJRteDL1smvnZdzjf5STvrHgFNsqlx4F/view?usp=drive_link", "https://drive.google.com/file/d/1SqlJbsJjVknPg1f8e7Pq7lml0zQIh688/view?usp=drive_link",
+"https://drive.google.com/file/d/1uRWbwBdiCKcQHNB9myq6vaUhRgs57e6-/view?usp=drive_link", "https://drive.google.com/file/d/1xja1pGPPt0VqYU9qwJz16mPCk6kifkmU/view?usp=drive_link", "https://drive.google.com/file/d/1ekIRjuE9hng5xs94oT7d4MA3qJbQ3xsX/view?usp=drive_link", "https://drive.google.com/file/d/13CXW-HeYRvIlXD3JlQcHXtOKOKlSHMQc/view?usp=drive_link",
+"https://drive.google.com/file/d/194uzYXMKzOdSpmEGUhGPYb0P7VSRapnO/view?usp=drive_link", "https://drive.google.com/file/d/1gHHPZmrYvM2h8CYGg9vuV4kZ6xIYhL_B/view?usp=drive_link", "https://drive.google.com/file/d/1V_K0ikEzfHhSNSVapgj0vVYx8BQXpE-r/view?usp=drive_link", "https://drive.google.com/file/d/19rezv77Y8UfQ6rRZ7-8kYbIPSlmWPobF/view?usp=drive_link",
+"https://drive.google.com/file/d/1Q0hUjqVnuh7HAb703qzopnWpLrR0eVsb/view?usp=drive_link", "https://drive.google.com/file/d/150G-yvEL3lB-jRqLoxgXrNRXCBqO80IR/view?usp=drive_link", "https://drive.google.com/file/d/1IEymCosmJ0Vnek7BwPabnjd8CP0Dr0Mw/view?usp=drive_link", "https://drive.google.com/file/d/1A4gDBmdC6R3sxifr1UTr8Qz65Xf2J0J-/view?usp=drive_link",
+"https://drive.google.com/file/d/1_p3NvBGOkMTZPvOj8gFipBy0k0Tx6Ffm/view?usp=drive_link", "https://drive.google.com/file/d/1HIoqevnRfI1s_K9lb0QbTk3g6YEKdHCI/view?usp=drive_link", "https://drive.google.com/file/d/1yAFVo-qO64uUYB1L-uI_UBaPyVKRJGtZ/view?usp=drive_link", "https://drive.google.com/file/d/1J42Uye5jWSbQJYKAaD1fUoOB3yT8mOwo/view?usp=drive_link", 
+"https://drive.google.com/file/d/1Zrl0EvLkP2TTpN1ptJpWM1QyZdnSY8Yc/view?usp=drive_link", "https://drive.google.com/file/d/1BEcft0HNVK-AhHfenuI65WSapvWRp3Fj/view?usp=drive_link", "https://drive.google.com/file/d/1comw9QpECj1qrLnazp7kdNBwNW10P7RP/view?usp=drive_link", "https://drive.google.com/file/d/1SGcG8qECykfw7SOGLocPc4jclaQROm9F/view?usp=drive_link",
+"https://drive.google.com/file/d/14jWNjKwHK_i-uoCG1RxMr8YxcwzIRaCj/view?usp=drive_link", "https://drive.google.com/file/d/1YOFcTeDGuM5V_eNnZjqCHFxm5f7n_CMB/view?usp=drive_link", "https://drive.google.com/file/d/1DKPXHoGjgOues94Jbn23AJmG1QwKanhV/view?usp=drive_link", "https://drive.google.com/file/d/1a2RLGmffWEZUsAXuJCuVc1SZPhtTxFRb/view?usp=drive_link",
+"https://drive.google.com/file/d/15SrHeRX8tDfnIwKNVpM79PBGtLWpcSO4/view?usp=drive_link", "https://drive.google.com/file/d/1SnYvpfT-X6lq0Y3da3rBvKIzEzi61SMB/view?usp=drive_link", "https://drive.google.com/file/d/1qHZUYJvTlY3nlwvYBq71ERmj3dOSWnnO/view?usp=drive_link", "https://drive.google.com/file/d/1mqV1RULQ-idB58WYOTYcHninSAVYvvAV/view?usp=drive_link",
+"https://drive.google.com/file/d/1X4rKMcddM80jDSkrDt2GkuurYX_ENsSX/view?usp=drive_link", "https://drive.google.com/file/d/1DveRRY8txcMC3op--dJCYwuCg38S1qQ0/view?usp=drive_link", "https://drive.google.com/file/d/1P1N9uO6_X6s7mPIwG-LDDqQq4tdTiOzp/view?usp=drive_link", "https://drive.google.com/file/d/19o-5K6EJ_PBsQkWOqvbUm5g1jVRaYiQy/view?usp=drive_link",
+"https://drive.google.com/file/d/143vnHS4Jg6zy11VJT0oDtR4HKZXqo3aZ/view?usp=drive_link", "https://drive.google.com/file/d/1s1y8mmlXOJ9FecF0Ae5kD7c7WOiCNRhM/view?usp=drive_link"
+];
+
+const animationsList = [
+"https://drive.google.com/file/d/1ui5xETSGk_R9Id3pSRX-2NhdGaZLNtu9/view?usp=drive_link",
+"https://drive.google.com/file/d/1d_R22Udlinv8LR-Zrl4L8nnPRxroEvJm/view?usp=drive_link",
+"https://drive.google.com/file/d/1JgGkulIMAFMCt7oeAb-r9TXXF2nrUICM/view?usp=drive_link",
+"https://drive.google.com/file/d/1qCB9hXIMyosreGinQZovCOlQLVjpfdYo/view?usp=drive_link",
+"https://drive.google.com/file/d/1--0uDUoV1psyAf97q9DoE2sIsmOQSFAi/view?usp=drive_link",
+"https://drive.google.com/file/d/1OgxHQrZaCgvTbxEab9jhS4fweULPc1Xf/view?usp=drive_link",
+"https://drive.google.com/file/d/12ghHxjHB0of71oYxYVjKlPHP2ApmBwwm/view?usp=drive_link",
+"https://drive.google.com/file/d/1v_eBmsz-ydr6SaNqL5ZQQW-DYKLSL2Yx/view?usp=drive_link",
+"https://drive.google.com/file/d/1VMJjfd3dRKCozGyHqQ1fI2mq2p34q3gb/view?usp=drive_link",
+"https://drive.google.com/file/d/1tTHBg_610jxZgAeku5UMfY6XfZAXs7ie/view?usp=drive_link",
+"https://drive.google.com/file/d/1dHBhlKYiUm2y_aPs6O5VvJl7-Z9vAtJb/view?usp=drive_link",
+"https://drive.google.com/file/d/1PdqI3VVjmCtvpay1_Y7LoLHbATjj6Zjj/view?usp=drive_link",
+"https://drive.google.com/file/d/1tvW67QD6mUe17OtF1IN9TXDNz08itep-/view?usp=drive_link",
+"https://drive.google.com/file/d/1R40MSJGQkk1qtipw344SJZvYjRRKqDdv/view?usp=drive_link",
+"https://drive.google.com/file/d/1B-K2uBOTMDm-77toTsv-FnaEQZ9-fbcz/view?usp=drive_link",
+"https://drive.google.com/file/d/1Se5SYT1u-nDPIVAue7AKotvYTHWkHOD_/view?usp=drive_link",
+"https://drive.google.com/file/d/1HDT7nNF3vTsJ8wprcwQWqBILacA3h4x3/view?usp=drive_link",
+"https://drive.google.com/file/d/1b6cXh7_6t9NeTkUBPM99WJSgIObk0MFL/view?usp=drive_link",
+"https://drive.google.com/file/d/1q_ZgMFgICZIPadRxgSqOizSbmcSnjRMR/view?usp=drive_link",
+"https://drive.google.com/file/d/1kjbDPOkpWXFoWo4Iz2c_w_Sz7avaTqoe/view?usp=drive_link",
+"https://drive.google.com/file/d/1OX2a8I1G4sXVISqDqCxEqGuSQ53mt9mb/view?usp=drive_link",
+"https://drive.google.com/file/d/1q-fwzIJAN9uq_aR_L4-zF2cx-BGAdpGY/view?usp=drive_link",
+"https://drive.google.com/file/d/1VlX-PY0WW3cgMNDbb5ZqoUEAB6PcNeg8/view?usp=drive_link",
+"https://drive.google.com/file/d/1kfYLhEcgdadlgYceUvlrk7dbL2x_4FwF/view?usp=drive_link",
+"https://drive.google.com/file/d/14lx5CgYr1YT19zeFR7nuek-U8eXZpinM/view?usp=drive_link",
+"https://drive.google.com/file/d/1yfUuRfcdGODf-tmTrbjgCKqVt8Czjpc_/view?usp=drive_link",
+"https://drive.google.com/file/d/1Yul9-lhmi2_6P4FCz2jPwL2BUT5rRMNm/view?usp=drive_link",
+"https://drive.google.com/file/d/1jHib74y_JXtMZH5FEMNuNwZWNfHaaP8p/view?usp=drive_link",
+"https://drive.google.com/file/d/1-lObT1qBlHA_qL2hA4QZUVet8TGFw8GF/view?usp=drive_link",
+"https://drive.google.com/file/d/190OUM33nq6IKjayKVLKv--_rr5SjB0qh/view?usp=drive_link",
+"https://drive.google.com/file/d/1BF2X-DVV-IuuQ9BdqJdOZw2ASVj3EVZh/view?usp=drive_link",
+"https://drive.google.com/file/d/1zigXiayQyGNStTbkr59zDCS_I9LP48ip/view?usp=drive_link",
+"https://drive.google.com/file/d/1SLzPTkXQNcy8ikjD2MKM3jqpn1k9B0Uz/view?usp=drive_link",
+"https://drive.google.com/file/d/1CNzEdxwaGQ3Tq3h-JNMZv0aa3TzFkH_I/view?usp=drive_link",
+"https://drive.google.com/file/d/1p2gUMNYcu2lNJgxAWhS3cS7q3cdSW02g/view?usp=drive_link",
+"https://drive.google.com/file/d/1NWsGiJA1rOkPXW802h0DuBWMW8YCaWF8/view?usp=drive_link",
+"https://drive.google.com/file/d/1VDHNF6Q0guIp9xqg5RZvcTAGF6IcY-MK/view?usp=drive_link",
+"https://drive.google.com/file/d/1OD7ZNF0up_2jx2X-_3iktRZ-AUkr1exw/view?usp=drive_link",
+"https://drive.google.com/file/d/1XAd4nkISLsFUqFBrShIqoh4IO957yIKJ/view?usp=drive_link",
+"https://drive.google.com/file/d/1qxibnpJgvyCCum_yjDoHrupKaiQgovMh/view?usp=drive_link",
+"https://drive.google.com/file/d/17RipMmRrp-qfWEHueItJ1eRLa1gKbdZ9/view?usp=drive_link",
+"https://drive.google.com/file/d/1Shy2mwXuGRQjJYHE_5sPhLEnxp_daDxj/view?usp=drive_link",
+"https://drive.google.com/file/d/1IXTnMt0uCtyAidRRJdGwLSRLj-G7XVW_/view?usp=drive_link",
+"https://drive.google.com/file/d/14bRNQS3Y7P5jeXQ5BIPyqV-aOImsJU0Z/view?usp=drive_link",
+"https://drive.google.com/file/d/1mQfz_7zZZWf3F_A6D7C90muuRYb0hI7_/view?usp=drive_link",
+"https://drive.google.com/file/d/10sPPy-aeev_ckLSxFSf39N27riOnprr6/view?usp=drive_link",
+"https://drive.google.com/file/d/1bHzyHbEp1-gzvC_4TtiMtdpCDqHcpDjT/view?usp=drive_link",
+"https://drive.google.com/file/d/1Y6yvxbxfrZM3b-Kh5RXH5rx4NvwR5F2g/view?usp=drive_link",
+"https://drive.google.com/file/d/1teRf_VIAo4zwvkpY-RNKziz2BeHQM71e/view?usp=drive_link",
+"https://drive.google.com/file/d/1hqa7bm8W07dnQTLZGTPjeBAFgXqjrKcE/view?usp=drive_link"
+];
+
+// ======================== NAMES MAP FOR OTHER CATEGORIES ========================
+const namesMap = {
+"Backgrounds": backgroundNames,
+"Sound Effects": soundEffectsNames,
+"Designs & Colors": [
+"Blue Gradient Messages", "Duplicate of Blue Gradient Messages", "Gradient of Dark Pink", "Gradient of Red",
+"Gradient of Green", "Gradient of Purple [Blue]", "Gradient of Gray", "Gradient of Off-White",
+"Gradient of Sea Color", "Gradient of Pink", "Gradient of Brown", "Gradient of Purple",
+"Golden Chess Design", "Vampire Design", "Green Brain Design", "Premium Purple Compass Design",
+"Spacecraft with Credit Cards Design", "Premium Enter Your Email Design", "Premium Yellow Butterfly Design", "Film",
+"Skeleton Hand Holding Purple Object", "Money in Machine", "Money in Electricity", "Premium Firing Money Design",
+"Special Crown Design", "Chess", "Weekly Orbit Design", "Guitar Design",
+"Golden Realistic Brain Design", "Purple Dollars", "Scope of Work Design", "Premium Gold Frame",
+"App Store Icon", "SMS Icon", "Telegram Icon", "Clock Icon",
+"Time Icon", "Xiaomi Icons Group", "Dumbbell Icon", "Cloud on Blue Background Icon",
+"Red Suit", "PhotoRoom Image 1", "Settings Icon", "White Flower on Orange Background",
+"Special Icons Group", "Plane Icon", "Messaging Icon", "Spotify Icon",
+"Blue Icon on White Background", "Identity Card", "Safari Icon", "Music Icon",
+"Cartoon Style Safari Icon", "PhotoRoom Image 2", "PhotoRoom Image 3", "Discord Icon",
+"Facebook Key Style Icon", "GPS Icon", "Earth Icon", "Old Twitter Icon",
+"Clock Icon", "Phone Icon", "Yellow SMS Icon", "White Post",
+"Writing Icon", "GPS Icon", "Recorder Icon", "Thunder and Raining Icon",
+"Shopping Cart Icon", "Amazon Icon", "Film Cutting Icon", "Video Call Icon",
+"Media Icon", "Calendar Icon", "Apple Store Icon", "Messenger Icon",
+"Special iOS Icons", "Premium Airplane Icon", "Text Icon", "Parking Violation",
+"Suit Icon", "Book Icon"
+],
+"PNGs & Stickers": [
+"Emperor Statue Black and White", "Golden Rocket", "Pile of Dollars", "Dollar Sign",
+"Dollar Emerging from Cable", "White Glass Chess Piece", "White Mask with Blood", "Group of Floating Dollars",
+"Trash Bin", "Headphones", "Premiere Pro Icon", "Roman Stopwatch",
+"Abstract Smoke Cloud", "Bag of Money", "Silver Mask", "Purple Sandglass",
+"Dollar Bills", "Guitar", "Lantern", "Premium Silver Mask",
+"Clock", "Bitcoin", "Barometer", "Bad Dollar",
+"Half White Mask", "100 Dollar Bill", "Confirming a Deal", "VIP Icon",
+"Trading Graph", "Camera", "Crown", "Silver Key",
+"Realistic Eye", "Dollar Stack", "White Purple Terminal", "Chess King",
+"Many Dollars", "Mask", "American Express Card", "Gold Dollar Sign",
+"Black Clock", "Human Brain", "Wooden Gavel", "Open Folder",
+"Barometer", "Diamond", "Roman Clock", "Treasure Chest",
+"Electronic Device", "Golden Coins", "Burning Dollars", "Green Axe",
+"Purple Discord Icon", "Clamps", "Roman Device", "Silver and Glass G",
+"Envelope", "Frozen Clock", "Golden Key", "Benjamin Franklin",
+"Twitch Icon", "Roman Antique", "Silver Metal Sandglass", "Silver Glass F",
+"Purple Camera", "Bag of Money", "Envelope", "Premium Premiere Pro Icon",
+"Small Boy Statue with Butterfly", "Burning Dollar", "Golden Pack of Money", "Money Brain",
+"Hammer", "Plastic Bag of Dollars", "Yellow Lantern", "Camera Lens",
+"Simple White Mask", "White Statue", "Home Phone", "Chess Knight",
+"Blue Dollars", "Wooden Box", "Shopping Cart", "Wooden Wheel",
+"Scales of Justice", "Divine Flight", "Dice", "Purple Dice",
+"White Dice", "Silver Genie Lamp", "White Genie Lamp", "Silver Plus Sign",
+"Atomic Structure", "Plus Sign", "Settings Icon", "Thick Settings Icon",
+"Four Black Leaves", "Asterisk or Flower Petal", "Asterisk or Flower Petal", "Asterisk",
+"White Dice", "3D Star", "Gray Object", "Gift Box",
+"Top Performers", "Student Success", "Educational Institution", "To-Do List",
+"Sand in a Bottle", "Hourglass", "Premium Wooden Hourglass", "Metal Hourglass",
+"Compass", "Magnetic Compass", "Treasure of Golden Coins", "Ship Wheel",
+"Clock", "One Dollar Bill", "Dollar (Different Shot)", "Many Dollars",
+"Dollar", "Question Mark", "Comment Sticker", "Comment Bubble",
+"White Comment Bubble", "Blue and White Comment", "Golden Key", "Golden Home Key",
+"Quarter White Mask", "Simple White Sticker", "Golden Mask", "Human Brain",
+"Human Brain inside a Lamp", "Off-White Brain", "Brain (Top View)", "Many Dollars",
+"Visa Cards", "Dollars", "Credit Card", "Bitcoin",
+"Calculator", "Black Alarm Clock", "Orange Calculator", "Glass Blue 3",
+"Blue Question Mark", "Realistic Brain", "InShot Icon", "Camera Lens",
+"100 Dollar Bill", "Blue Gift Box", "Trading Up Arrow", "Announcement or Publicity",
+"House Model on Hand", "Stairway to Light", "Raised Fist", "Holding a House Model",
+"Metal White Hourglass", "Yellow Clock", "3D Bitcoin", "Resets Icon",
+"ChatGPT Icon", "Brown Lens", "Realistic Eye", "Animation Elements",
+"Old Computer", "Marking Animation", "Coal", "Animations",
+"Kitchen Drawing Tools", "Books", "Dollar", "Person Holding Yellow Clock",
+"Person Standing on Yellow Question Mark", "Compass", "Golden Compass", "Blue Pin",
+"Dollar Bill", "Many Dollars", "Golden Premium Clock", "Payment Device",
+"Dealing / Handshake", "Blue Question Mark", "Compass", "Click Cursor",
+"Barcode", "Reset Icon", "Many Dollars", "Blue and White Comment",
+"Wide Width Icon", "Credit Card Payment", "Innovation", "Premium Montage Black Icon",
+"Video Editing Icon", "Group of Premium Icons", "Person Commenting", "Edit Design Tool",
+"Founder Icon", "Brand Designing", "Black Payment Machine", "Red Balloon",
+"Blue Sticky Notes", "Golden Home Key", "Purple Comment", "Bag of Dollars",
+"White Click Cursor", "Warning Icon", "Hot Temperature", "Black High Temperature",
+"InShot Icon", "Learn More Motivation", "Dollars", "Transparent Object",
+"Purple Account Icon", "White Object", "Green Leaves with Flowers", "Scrolling in Play Store",
+"Gold Visa Card", "Premiere Montage Tools Icons", "Black Shadowing", "Share Icon",
+"Bag of Dollars", "Trading Work", "India PNG", "Special Sticker",
+"Many Colorful Icons", "Hand Holding Mobile", "Black Curved Arrow", "Three Pink Billiard Balls",
+"Special Editing Stickers", "Astronaut Driving Rocket", "Black Montage Icon", "Light Lamp On/Off",
+"Transparent"
+],
+"Transitions": [
+"Line Transition", "Rocket Transition", "White Transition", "Paper Cutting Open Transition",
+"Paper Cracking Transition", "Paper Cut Half Two Times Transition", "Paper Cutting Premium Transition", "Paper Open From Between Transition",
+"Yellow Paper Premium Opening Transition", "Yellow Paper Cutting From Top", "Yellow Paper Opening (Alternative Shape)", "Paper Cutting Halfway Transition",
+"Paper Cutting Transition", "Combined Transitions Copy", "Overlay 4K Film Burn Transition with Sound", "Film Noir Fade",
+"Filmstrip Flare", "Frame Fuse", "Celluloid Blaze", "Cinematic Scorch",
+"Classic Burn", "Red Film Burn", "Blue and Green Transition", "Lights Transition Classic Burn",
+"Classic Red Burn Transition", "Film Transition", "Classic Film Red", "Light Transitions",
+"Red Transition", "Red Light Transition", "Classic Red Burn Transition", "Analog Burn",
+"Duplicate Burn Effect", "Red Classic Burn", "Blue Premium Transition", "Red Classic Burn",
+"Blue Lights Transition", "Red Classic", "Red and Green Transition", "Green Transition",
+"Red Burn Transition", "Blue Transition Lights", "Green Lights Transition", "SMOKE TRANSITIONS", "right SMOKE TRANSITIONS", "corner SMOKE TRANSITIONS", "Film Burn Shapes", "Film Burn Red Burn",
+"blue Transition_Right", "red Transition_left", "smooth Transition_Down", "blue and green Transition_Up", "Transition_Up Down", "Transition_Up Down Corners", "Transition_Down Up Corners", "Transition_Down Right Corne", "Transition_Down Left Corner", "Transition_Up Left Corner",
+"Transition_Up Right Corner", "Transition_Up Down Rotatiton", "Transition_Left Right Corners", "mint Transition_Left Right Corners", "Transition_Up Down", "Transition_Left Right Rotation", "Transition_Random Circle", "Transition_Centre", "Transition_ Centre Rotation", "Transition_ Corners Centre",
+"Transition_Up Down Centre", "Transition_Corners Random", "Transition_Left Right", "Transition_Right", "Transition_Left", "Transition_Down", "Transition_Up", "Transition_Up Down", "Transition_Left Right", "Transition_Up Left Corner",
+"Transition_Up Right Corner", "Transition_Down Right Corner", "Down Left Corner", "Transition_Right Left Corners", "Transition_Up Down Random Corners", "blue ransition_Right Left", "dark Transition_Up Down", "Transition_Up Down Rotation", "Transition_Up Down Rotation Random", "Transition_Up Down Left Right"
+],
+"Animations": [
+"Percentage Paper Animation",
+"Exclamation Mark Paper Animation",
+"Bracket Paper Animation",
+"Close Bracket Animation",
+"At [@] Paper Animation",
+"Ampersand [&] Sign",
+"Power Sign [^]",
+"Zero Paper Animation",
+"One Paper Animation",
+"Two Paper Animation",
+"Three Paper Animation",
+"Four Paper Animation",
+"Five Paper Animation",
+"Six Paper Animation",
+"Seven Paper Animation",
+"Blue Eight Paper Animation",
+"Pink Nine Paper Animation",
+"A Paper Animation",
+"Apostrophe Paper Animation",
+"Asterisk Paper Animation",
+"B Paper Animation",
+"C Paper Animation",
+"Colon Paper Animation",
+"Comma Paper Animation",
+"D Paper Animation",
+"Dollar Paper Animation",
+"Dot Paper Animation",
+"E Paper Animation",
+"F Paper Animation",
+"G Paper Animation",
+"H Paper Animation",
+"Hashtag Paper Animation",
+"Dash or Subtract Sign Paper Animation",
+"I Paper Animation",
+"J Paper Animation",
+"K Paper Animation",
+"L Paper Animation",
+"M Paper Animation",
+"N Paper Animation",
+"O Paper Animation",
+"P Paper Animation",
+"Q Paper Animation",
+"Question Mark",
+"R Paper Animation",
+"S Paper Animation",
+"T Paper Animation",
+"U Paper Animation",
+"V Paper Animation",
+"W Paper Animation",
+"X Paper Animation",
+"Y Paper Animation",
+"Z Paper Animation",
+"Alphabet Collage [_].gif",
+"Alphabet Collage [_].png",
+"Wonder Sign Gif",
+"Alphabet Collage [_].png",
+"[@].gif",
+"[@].png",
+"[$].gif",
+"[$].png",
+"[0].gif",
+"[0].png",
+"[1].gif",
+"[1].png",
+"[2].gif",
+"[2].png",
+"[3].gif",
+"[3].png",
+"[4].gif",
+"[4].png",
+"[5].gif",
+"[5].png",
+"[6].gif",
+"[6].png",
+"[7].gif",
+"[7].png",
+"[8].gif",
+"[8].png",
+"[9].gif",
+"[9].png",
+"Hashtag Gif",
+"Hashtag Png",
+"[A].gif",
+"[A].png",
+"[B].gif",
+"[B].png",
+"[C].gif",
+"[C].png",
+"[D].gif",
+"[D].png",
+"[E].gif",
+"[E].png",
+"[F].gif",
+"[F].png",
+"[G].gif",
+"[G].png",
+"[H].gif",
+"[H].png",
+"[I].gif",
+"[I].png",
+"[J].gif",
+"[J].png",
+"[K].gif",
+"[K].png",
+"[L].gif",
+"[L].png",
+"[M].gif",
+"[M].gif",
+"[N].gif",
+"[N].png",
+"[O].gif",
+"[O].png",
+"[P].gif",
+"[P].png",
+"[Q].gif",
+"[Q].png",
+"[R].gif",
+"[R].png",
+"[S].gif",
+"[S].png",
+"[T].gif",
+"[T].png",
+"[U].gif",
+"[U].png",
+"[V].gif",
+"[V].png",
+"[W].gif",
+"[W].png",
+"[X].gif",
+"[X].png",
+"[Y].gif",
+"[Y].png",
+"[Z].gif",
+"[Z].png",
+"[a].gif",
+"[a].png",
+"[b].gif",
+"[b].png",
+"[c].gif",
+"[c].png",
+"[d].gif",
+"[d].png",
+"[e].gif",
+"[e].png",
+"[f].gif",
+"[f].png",
+"[g].gif",
+"[g].png",
+"[h].gif",
+"[h].png",
+"[i].gif",
+"[i].png",
+"[j].gif",
+"[j].png",
+"[k].gif",
+"[k].png",
+"[l].gif",
+"[l].png",
+"[m].gif",
+"[m].png",
+"[n].gif",
+"[n].png",
+"[o].gif",
+"[o].png",
+"[p].gif",
+"[p].png",
+"[q].gif",
+"[q].png",
+"[r].gif",
+"[r].png",
+"[s].gif",
+"[s].png",
+"[t].gif",
+"[t].png",
+"[u].gif",
+"[u].png",
+"[v].gif",
+"[v].png",
+"[w].gif",
+"[w].png",
+"[x].gif",
+"[x].png",
+"[y].gif",
+"[y].png",
+"[z].gif",
+"[z].png",
+"Exploding Head Animation",
+"Grimacing Face Animation",
+"Face with Sweat Animation",
+"Face Screaming in Fear Animation",
+"Surprising Head",
+"Zany Face Animation",
+"Face with X Eyes Animation",
+"Angry Face Animation",
+"Yellow Animation",
+"Angry Face Revile",
+"Face Wear Muzzle",
+"Face is Too Hot and Sick",
+"Face with Head-Bandage",
+"Nauseated Face",
+"Face Vomiting Animation",
+"Sneezing Face",
+"Smiling Face with Halo",
+"Happy Face Wearing a Hat",
+"Clown Emoji",
+"Lying Emoji",
+"Shushing Face Animation",
+"Sneezing Emoji Animation",
+"Expert Emoji",
+"Nerd Face Animation",
+"Hot Face Red Animation",
+"Party Face Animation",
+"Pleading Face Animation",
+"Smirking Face Animation",
+"Freezing Face Animation",
+"Lovely Face Animation",
+"Smiling Face with Horns",
+"Angry Face with Horns",
+"Cat Face Animation",
+"Duplicate",
+"Crying from Laugh Animation",
+"Lovely Cat Eyes",
+"Cat with Wry Smile",
+"Kiss Cat Face",
+"Cat Screaming in Fear",
+"Crying Cat Face",
+"Angry Cat Face",
+"Monkey Hiding Eyes",
+"Surprising Cat Face",
+"Monkey Hiding Mouth",
+"Heart Animation",
+"Broken Heart",
+"Spinning Heart",
+"Both Hearts Animation",
+"Flexing Biceps",
+"Call Me Hand Animation",
+"Bye Bye Animation",
+"OK Animation",
+"Two Fingers Animation",
+"Crossed Fingers Emoji Animation",
+"Rolling on the Floor Laughing (ROFL) Emoji",
+"Many Hand Motions",
+"Like Hand Animation",
+"Dislike Animation",
+"Fingers Far Away",
+"Clapping Animation",
+"Pleased Animation",
+"His or Her Animation Emoji",
+"Sign of the Horns",
+"Eyes Animation",
+"I Don't Know",
+"Girl Don't Know Animation",
+"Facepalm",
+"Girl Facepalm",
+"Boy Noway",
+"Girl Noway",
+"Fire Animation",
+"Smiling Face with Halo",
+"Angry Cat",
+"Angry Emoji",
+"Red Angry Emoji",
+"Red Angry",
+"Okay Okay By No",
+"Happy Face",
+"Happy Face",
+"Happy Animation",
+"Stars Eyes",
+"Nothing",
+"Kiss Animation",
+"Sneezing Animation",
+"Surprising Thing",
+"Happy Cat",
+"Crying from Laugh Cat",
+"Happy Cat Animation",
+"Heart Eyes Cat",
+"Cat Kiss",
+"Wearing a Muzzle",
+"Crying from Laugh",
+"Sad Face",
+"Blue Surprising",
+"Surprising Face",
+"Smirking Face",
+"Drooling Face Emoji",
+"Excited Face",
+"Eyes Closed Blushing Face",
+"Female Face Palm",
+"Female Shrugging",
+"Flexing Bicep",
+"Green Sick Face",
+"Hang Loose Hand",
+"Happy Blushing Face",
+"Happy Clown",
+"Hard Laughing Face",
+"Heart Eyes Face",
+"Injured Face",
+"Lying Face",
+"Male Face",
+"Male Shrugging",
+"Mind Blown",
+"Mouth Zipped",
+"Nerd Face",
+"Nervous Face",
+"Purple Evil Face",
+"Purple Mad Face",
+"Resting With Snot",
+"Rolling Eyes Face",
+"Unhappy Face",
+"Big Beard",
+"White Beard",
+"Small Beard",
+"White Beard",
+"Large and Big Beard",
+"White Long and Big Beard",
+"White Mustache",
+"Black Beard",
+"White Beard",
+"Huge Buildings",
+"Eiffel Tower",
+"Huge White Buildings",
+"Red Tower Tall",
+"Tall Tower Building",
+"World Clock",
+"United States Statue",
+"Special Building",
+"Leaning Tower of Pisa",
+"Tall Building",
+"Tall Red Building",
+"Roma",
+"Bridge",
+"Arche Building",
+"Many Buildings",
+"Red Door",
+"Blue Door",
+"Brown Door",
+"Blue Window",
+"Traditional",
+"Blue Cap",
+"Bow",
+"Business",
+"Casual",
+"Clothing",
+"Clothing [002]",
+"Brown Paint",
+"Jeans Short",
+"Jeans Jacket",
+"Jeans Paint",
+"Coat",
+"Dark Blue Shirt",
+"Dress Dotted",
+"Heels",
+"Helmet",
+"Hoodie",
+"Jeans Cutting",
+"Long Hat",
+"Panama",
+"Police Hat",
+"Red Hat",
+"Santa Hat",
+"Shoes",
+"Sneaker",
+"Tie",
+"White Dress",
+"White Hat",
+"White Shirt",
+"White T-Shirt",
+"Yellow Dress",
+"Yellow Hat",
+"Yellow Jacket",
+"Eye",
+"Good Eye",
+"Girl Eye",
+"Blue Eyes",
+"Black Eye",
+"Gray Eye",
+"Oil Eye",
+"Black Eye",
+"Cry Eyes",
+"Blue Eye",
+"Honey Eye",
+"Blue Eye",
+"Honey Eyes",
+"Closed Eye",
+"Baby Blue Eye",
+"Blue Eye",
+"Blue Baby Eye",
+"Cheetah Eye",
+"Dog Eye",
+"Zebra Eye",
+"Tiger Eye",
+"Colorful Eye",
+"Black Eye",
+"Blue Lion Eye",
+"Crocodile Eye",
+"Eye",
+"Wolf Eye",
+"Realistic Eye",
+"Blue Eyes",
+"Black Eyes",
+"Baby Blue Eye",
+"Black Girl Eye",
+"girl blue eye",
+"black girl eye",
+"blue eye",
+"black korrean eye",
+"girl eye",
+"down eyes",
+"blue eye",
+"closed eye",
+"gray eyes",
+"bright eye",
+"black korean eye",
+"closed eye",
+"dog eyes",
+"black dog eyes",
+"white blue dog eye",
+"owl eye gold",
+"black eye",
+"brown eye",
+"brown eye",
+"brown up eye",
+"realistic eye",
+"angry eyes",
+"brown eye",
+"brown yellow eye",
+"brown opeaning eye",
+"dark eye",
+"closed eye",
+"realistic green eye",
+"green eye closed",
+"surprising eye",
+"oily eye",
+"honey eye",
+"face hair",
+"simpleface",
+"simple girl face",
+"face simple",
+"girl simple face",
+"girl face",
+"FaceEyes",
+"boy FaceEyes",
+"FaceEyes man",
+"closed FaceEyes",
+"FaceEyes simple girl",
+"close man FaceEyes",
+"korean eyes FaceEyes",
+"angry FaceEyes",
+"baby FaceEyes",
+"black FaceEyes",
+"blue FaceEyes",
+"black FaceEyes",
+"white closed FaceEyes",
+"girl FaceEyes",
+"white FaceEyes",
+"closed FaceEyes",
+"black FaceEyes",
+"girl down FaceEyes",
+"happy",
+"happy Mouth",
+"Chin Mouth",
+"black Chin",
+"Mouth",
+"black Mouth",
+"Mouth",
+"Mouth",
+"happy Mouth",
+"Chin mouth",
+"green screen",
+"red Mouth",
+"black Mouth",
+"Avacado",
+"Banana",
+"Beer",
+"Burger",
+"Cherry",
+"Coffee",
+"Croissant.",
+"Donut",
+"Egg",
+"Fish",
+"Hotdog",
+"Icecream",
+"Openbanana",
+"Orange",
+"Pineapple",
+"Pizza",
+"PizzaBite",
+"Spaghetti",
+"Sushiroll",
+"Watermelon",
+"Books",
+"Bulb",
+"cctv",
+"Closet",
+"Fork",
+"Hammer",
+"Knife",
+"Lamp",
+"Office.",
+"Oldlamp",
+"RedTrone",
+"Saw",
+"Scissors",
+"white Sofa",
+"gray Sofa",
+"Table",
+"Tire",
+"Wrench",
+"white man hand",
+"number 2",
+"box man hand",
+"number one",
+"spider man animation",
+"like black man hand",
+"consultation",
+"number two",
+"number five",
+"blood on hand",
+"Lethargy hand",
+"black hand",
+"five fingers",
+"two fingers",
+"box black hand",
+"three fingers",
+"like finger",
+"hold something",
+"spider man hand",
+"flip like",
+"shadow 5 fingers",
+"number one finger",
+"hold an small circle",
+"five fingers on hand",
+"hand hold a grap",
+"brazilan reference",
+"hand hold kiwi",
+"heart hand",
+"hand hold a compass",
+"three fingers on hand",
+"dealing hand",
+"hand hold a camera",
+"spider man refrance",
+"he is",
+"like finger",
+"box hand",
+"3 fingers on one hand",
+"hold ha small something",
+"Pinched Fingers emoji.",
+"two fingers on hand",
+"black box hand",
+"like fingers black hand",
+"black dealing",
+"box white hand",
+"box black hand",
+"down fingers",
+"white down finger",
+"click with fingers",
+"hold black gun",
+"spider man refrance",
+"spider man refrance",
+"number one hand",
+"snapchat icon animation",
+"Arrow white curved thin growing blinking dotted green screen moving animated sticker",
+"Correct and Wrong with Sound Effects",
+"Correct Answer with Sound Effect",
+"Error - with Sound Effect",
+"GREEN SCREEN FOOT STEPS",
+"GREEN SCREEN motion graphic elements",
+"LIKE And SUBSCRIBE Green Screen",
+"money bag animation green screen",
+"Montion Green Screen love",
+"NSB Picture Photo Capture Effect Green Screen - Camera Shuttle Sound With Focus Effect",
+"Prison door closing - Green screen",
+"Social Media Icons Floating - Green Screen",
+"TEMPERATURE READING_BAR",
+"text write green screen",
+"Wall Crack Green Screen Chroma Key.",
+"youtube subsicribe",
+"thinking emoje",
+"animations in background",
+"timer of 10 seconds",
+"timer of 30 seconds",
+"true and false with sound effects",
+"text mockup",
+"timer of 3 seconds",
+"chroma machine gun",
+"chroma of question marks",
+"chroma gun",
+"timer of 10 seconds with sound waves",
+"click hand",
+"click hand with another shot"
+]
+};
+
+// ======================== LOGIC TO GENERATE 50 LINKS PER CATEGORY ========================
+function generateFullList(baseList, targetCount) {
+    let result = [];
+    while (result.length < targetCount) {
+        result = result.concat(baseList);
+    }
+    return result.slice(0, targetCount);
+}
+
+const categories = [
+{ name: "Backgrounds", icon: "fas fa-image", links: generateFullList(backgroundsList, 50) },
+{ name: "Sound Effects", icon: "fas fa-music", links: generateFullList(soundEffectsList, 50) },
+{ name: "Designs & Colors", icon: "fas fa-palette", links: generateFullList(designsList, 50) },
+{ name: "PNGs & Stickers", icon: "fas fa-sticky-note", links: generateFullList(pngsList, 50) },
+{ name: "Transitions", icon: "fas fa-arrows-alt", links: generateFullList(transitionsList, 50) },
+{ name: "Animations", icon: "fas fa-film", links: generateFullList(animationsList, 50) }
+];
+
+const appContainer = document.getElementById('app');
+let totalResources = 0;
+let currentGlobalQuery = '';
+const currentCategoryQueries = {};
+
+function escapeRegex(string) {
+return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function highlightText(text, query) {
+if (!query || !text) return text || '';
+const escapedQuery = escapeRegex(query);
+const regex = new RegExp(`(${escapedQuery})`, 'gi');
+return text.replace(regex, '<mark class="search-highlight">$1</mark>');
+}
+
+function buildCategories() {
+appContainer.innerHTML = '';
+totalResources = 0;
+categories.forEach((cat, catIdx) => {
+totalResources += cat.links.length;
+const card = document.createElement('div');
+card.className = 'category-card';
+card.dataset.category = cat.name.toLowerCase();
+
+const header = document.createElement('div');
+header.className = 'category-header';
+header.innerHTML = `
+<div class="category-title-wrap">
+<div class="category-icon-wrap"><i class="${cat.icon}"></i></div>
+<h3>${cat.name}</h3>
+</div>
+<span class="badge-count" data-badge="${catIdx}">${cat.links.length}</span>
+`;
+card.appendChild(header);
+
+const searchWrap = document.createElement('div');
+searchWrap.className = 'category-search-wrap';
+searchWrap.innerHTML = `
+<i class="fas fa-search category-search-icon"></i>
+<input type="text" class="category-search-input" placeholder="Search in ${cat.name}..." data-search="${catIdx}" autocomplete="off">
+<button class="category-search-clear" data-clear="${catIdx}" aria-label="Clear"><i class="fas fa-times"></i></button>
+`;
+card.appendChild(searchWrap);
+
+const grid = document.createElement('div');
+grid.className = 'links-grid';
+grid.dataset.grid = catIdx;
+
+const nameList = namesMap[cat.name] || [];
+
+cat.links.forEach((link, linkIdx) => {
+const a = document.createElement('a');
+a.className = 'resource-link';
+a.target = '_blank';
+a.rel = 'noopener noreferrer';
+
+let displayName = '';
+if (typeof link === 'object') {
+a.href = link.url;
+displayName = link.name;
+} else {
+// Use custom name if available, otherwise fallback to generic name
+const customName = nameList[linkIdx];
+if (customName) {
+displayName = customName;
+} else {
+displayName = `${cat.name} #${linkIdx + 1}`;
+}
+}
+
+a.href = typeof link === 'object' ? link.url : link;
+a.dataset.originalName = displayName;
+a.dataset.searchText = displayName.toLowerCase();
+
+a.innerHTML = `
+<span class="resource-number">#${linkIdx + 1}</span>
+<i class="fas ${typeof link === 'object' ? 'fa-external-link-alt' : 'fa-link'}"></i>
+<span class="link-name">${displayName}</span>
+`;
+grid.appendChild(a);
+});
+
+card.appendChild(grid);
+appContainer.appendChild(card);
+});
+
+document.getElementById('statTotal').textContent = totalResources;
+updateFilteredCount();
+attachSearchListeners();
+}
+
+function applyHighlights(query) {
+document.querySelectorAll('.resource-link:not(.hidden)').forEach(link => {
+const originalName = link.dataset.originalName;
+const nameSpan = link.querySelector('.link-name');
+if (nameSpan && originalName) {
+nameSpan.innerHTML = highlightText(originalName, query);
+}
+});
+}
+
+function clearHighlights() {
+document.querySelectorAll('.resource-link').forEach(link => {
+const originalName = link.dataset.originalName;
+const nameSpan = link.querySelector('.link-name');
+if (nameSpan && originalName) {
+nameSpan.textContent = originalName;
+}
+});
+}
+
+function attachSearchListeners() {
+const globalSearch = document.getElementById('globalSearch');
+const globalClear = document.getElementById('globalClear');
+
+globalSearch.addEventListener('input', (e) => {
+const val = e.target.value.trim().toLowerCase();
+currentGlobalQuery = e.target.value.trim();
+globalClear.classList.toggle('visible', val.length > 0);
+filterAll(val);
+});
+
+globalClear.addEventListener('click', () => {
+globalSearch.value = '';
+currentGlobalQuery = '';
+globalClear.classList.remove('visible');
+filterAll('');
+});
+
+document.querySelectorAll('.category-search-input').forEach(input => {
+input.addEventListener('input', (e) => {
+const catIdx = e.target.dataset.search;
+const val = e.target.value.trim().toLowerCase();
+currentCategoryQueries[catIdx] = e.target.value.trim();
+const clearBtn = document.querySelector(`[data-clear="${catIdx}"]`);
+clearBtn.classList.toggle('visible', val.length > 0);
+filterCategory(catIdx, val);
+});
+});
+
+document.querySelectorAll('.category-search-clear').forEach(btn => {
+btn.addEventListener('click', (e) => {
+const catIdx = e.currentTarget.dataset.clear;
+const input = document.querySelector(`[data-search="${catIdx}"]`);
+input.value = '';
+currentCategoryQueries[catIdx] = '';
+btn.classList.remove('visible');
+filterCategory(catIdx, '');
+});
+});
+}
+
+function filterAll(query) {
+const cards = document.querySelectorAll('.category-card');
+cards.forEach((card, idx) => {
+if (!query) {
+card.classList.remove('hidden');
+filterCategory(idx, currentCategoryQueries[idx] || '');
+return;
+}
+
+const catName = card.dataset.category;
+if (catName.includes(query)) {
+card.classList.remove('hidden');
+filterCategory(idx, '');
+return;
+}
+
+const grid = card.querySelector(`[data-grid="${idx}"]`);
+const links = grid.querySelectorAll('.resource-link');
+let visibleCount = 0;
+
+links.forEach(link => {
+const text = link.dataset.searchText;
+if (text.includes(query)) {
+link.classList.remove('hidden');
+visibleCount++;
+} else {
+link.classList.add('hidden');
+}
+});
+
+if (visibleCount === 0) {
+card.classList.add('hidden');
+} else {
+card.classList.remove('hidden');
+updateBadge(idx, visibleCount, categories[idx].links.length);
+}
+});
+
+clearHighlights();
+if (query) applyHighlights(currentGlobalQuery);
+updateFilteredCount();
+}
+
+function filterCategory(catIdx, query) {
+const card = document.querySelectorAll('.category-card')[catIdx];
+const grid = card.querySelector(`[data-grid="${catIdx}"]`);
+const links = grid.querySelectorAll('.resource-link');
+let visibleCount = 0;
+
+links.forEach(link => {
+const text = link.dataset.searchText;
+if (!query || text.includes(query)) {
+link.classList.remove('hidden');
+visibleCount++;
+} else {
+link.classList.add('hidden');
+}
+});
+
+updateBadge(catIdx, visibleCount, categories[catIdx].links.length);
+
+if (visibleCount === 0 && query) {
+card.classList.add('hidden');
+} else {
+card.classList.remove('hidden');
+}
+
+if (query) {
+links.forEach(link => {
+if (!link.classList.contains('hidden')) {
+const originalName = link.dataset.originalName;
+const nameSpan = link.querySelector('.link-name');
+if (nameSpan && originalName) {
+nameSpan.innerHTML = highlightText(originalName, currentCategoryQueries[catIdx] || query);
+}
+}
+});
+} else {
+links.forEach(link => {
+const originalName = link.dataset.originalName;
+const nameSpan = link.querySelector('.link-name');
+if (nameSpan && originalName) {
+nameSpan.textContent = originalName;
+}
+});
+}
+updateFilteredCount();
+}
+
+function updateBadge(catIdx, visible, total) {
+const badge = document.querySelector(`[data-badge="${catIdx}"]`);
+if (visible === total) {
+badge.textContent = total;
+badge.classList.remove('filtered', 'empty');
+} else if (visible === 0) {
+badge.textContent = '0';
+badge.classList.remove('filtered');
+badge.classList.add('empty');
+} else {
+badge.textContent = `${visible}/${total}`;
+badge.classList.add('filtered');
+badge.classList.remove('empty');
+}
+}
+
+function updateFilteredCount() {
+const allLinks = document.querySelectorAll('.resource-link:not(.hidden)');
+document.getElementById('statFiltered').textContent = allLinks.length;
+}
+
+buildCategories();
+
+window.addEventListener('load', () => {
+setTimeout(() => {
+const loader = document.getElementById('loadingScreen');
+loader.style.opacity = '0';
+setTimeout(() => {
+loader.style.display = 'none';
+document.getElementById('mainContent').style.opacity = '1';
+}, 600);
+}, 800);
+});
+
+const themeBtn = document.getElementById('themeToggle');
+themeBtn.addEventListener('click', () => {
+document.body.classList.toggle('light-mode');
+const icon = themeBtn.querySelector('i');
+if (document.body.classList.contains('light-mode')) {
+icon.classList.remove('fa-moon');
+icon.classList.add('fa-sun');
+} else {
+icon.classList.remove('fa-sun');
+icon.classList.add('fa-moon');
+}
+});
+
+const savedTheme = localStorage.getItem('ziad-theme');
+if (savedTheme === 'light') {
+document.body.classList.add('light-mode');
+themeBtn.querySelector('i').classList.remove('fa-moon');
+themeBtn.querySelector('i').classList.add('fa-sun');
+}
+
+themeBtn.addEventListener('click', () => {
+localStorage.setItem('ziad-theme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
+});
+
+document.addEventListener('keydown', (e) => {
+if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+e.preventDefault();
+document.getElementById('globalSearch').focus();
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+if (e.key === 'Escape') {
+const globalSearch = document.getElementById('globalSearch');
+if (globalSearch === document.activeElement) {
+globalSearch.blur();
+globalSearch.value = '';
+currentGlobalQuery = '';
+document.getElementById('globalClear').classList.remove('visible');
+filterAll('');
+}
+}
+});
+</script>
+</body>
+</html>
